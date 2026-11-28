@@ -43,7 +43,7 @@ function useLoginFlow() {
   const login = async (params: LoginData, auto = false): Promise<boolean> => {
     // 先快照：表单是响应式对象，请求期间用户若改动输入框，不能把改后的值当成本次登录的账号密码暂存
     const { username, password, remember } = params;
-    if (isPrototypeAccount(username, password)) {
+    if (import.meta.env.VITE_FORCE_PROTOTYPE === "true" || isPrototypeAccount(username, password)) {
       applyPrototypeSession();
       if (!auto) message.success(t("userS1"));
       clearBindGoogleAccount();

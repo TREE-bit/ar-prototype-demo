@@ -8,7 +8,8 @@ export function isPrototypeAccount(username?: string, password?: string) {
 }
 
 export function isPrototypeMode() {
-  return localStorage.getItem(PROTOTYPE_FLAG) === "1";
+  // 公网 Pages 构建会把这个变量打成 true：GitHub Pages 不接受 POST，任何真实请求都会 405
+  return import.meta.env.VITE_FORCE_PROTOTYPE === "true" || localStorage.getItem(PROTOTYPE_FLAG) === "1";
 }
 
 export function applyPrototypeSession() {
