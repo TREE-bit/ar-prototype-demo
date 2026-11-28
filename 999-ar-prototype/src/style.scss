@@ -1,0 +1,164 @@
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+*{
+  margin: 0;
+  padding:0;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+body{
+  // overflow: hidden;
+}
+body::-webkit-scrollbar,div::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+body::-webkit-scrollbar-thumb,div::-webkit-scrollbar-thumb {
+    height: 10px;
+    background-color:#B8B8B8;
+    outline-offset: -2px;
+    filter:alpha(opacity = 50);
+    -moz-opacity:0.5;
+    -khtml-opacity:0.5;
+    opacity: 0.5;
+}
+body::-webkit-scrollbar-track,div::-webkit-scrollbar-track {
+  -webkit-border-radius: 0;
+}
+// 边距
+$spaceamounts: (5, 10, 15, 20, 25, 30, 35, 40, 45, 50,60,75,80,85,90,95, 100); // Adjust this to include the pixel amounts you need.
+$sides: (top, bottom, left, right); // Leave this variable alone
+
+@each $space in $spaceamounts {
+  @each $side in $sides {
+    .m#{str-slice($side, 0, 1)}#{$space} {
+      margin-#{$side}: #{$space}px !important;
+    }
+  
+    .p#{str-slice($side, 0, 1)}#{$space} {
+      padding-#{$side}: #{$space}px !important;
+    }
+  }
+}
+
+
+/* float布局 */
+.fl {
+	float: left;
+}
+.fr {
+	float: right;
+}
+.clearfix {
+	/* 触发 hasLayout */
+	zoom: 1;
+	&:after {
+		content: '';
+		display: block;
+		height: 0;
+		clear: both;
+		visibility: hidden;
+	}
+}
+
+/* flex布局 */
+.c-row {
+	display: flex;
+}
+.c-row-middle {
+	align-items: center;
+}
+.c-row-bottom{
+  align-items: end;
+}
+.c-row-center {
+	justify-content: center;
+}
+.c-row-middle-center {
+	justify-content: center;
+	align-items: center;
+}
+.c-column {
+	flex-direction: column;
+}
+.c-row-around {
+	justify-content: space-around;
+}
+.c-row-between {
+	justify-content: space-between;
+}
+.c-flew-end {
+	justify-content: flex-end;
+}
+.c-flex-warp {
+	flex-wrap: wrap;
+}
+.flex-cover {
+	flex: 1;
+}
+.c-pa{
+	position: absolute;
+}
+.c-pr{
+	position: relative;
+}
+.c-pf{
+	position: fixed;
+}
+.c-tc{
+	text-align: center;
+}
+.c-tr{
+	text-align: right;
+}
+.c-tl{
+	text-align: left;
+}
+
+#app {
+  /* max-width: 1280px; */
+  margin: 0 auto;
+  /* padding: 2rem; */
+  /* text-align: center; */
+  height:100%;
+  width:100%;
+  background:#fff;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
+.Temp_C {
+  height: 100%;
+}
+.mb5{
+  >div{
+    margin-bottom: 5px;
+  }
+}
+.toopTipStyle{
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .DS_Store
+999-ar-prototype/.env
+999-ar-prototype/.env.*
