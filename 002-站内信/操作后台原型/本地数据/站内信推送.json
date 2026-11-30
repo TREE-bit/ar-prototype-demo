@@ -1,0 +1,2279 @@
+[
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-18 09:00:00",
+        "content": {
+          "zh": {
+            "title": "订单完成-客服判定",
+            "body": "客服已将这笔订单标记为完成。买家和卖家都可以在订单中查看该结果。"
+          },
+          "en": {
+            "title": "Order completed by support",
+            "body": "Customer service has marked this order as completed. Both the buyer and the seller can review the result."
+          },
+          "hi": {
+            "title": "सपोर्ट ने ऑर्डर पूरा किया",
+            "body": "कस्टमर सर्विस ने इस ऑर्डर को पूरा चिह्नित किया है। खरीदार और विक्रेता दोनों परिणाम देख सकते हैं।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026101",
+    "name": "订单完成-客服判定",
+    "business": "订单",
+    "event": "订单完成-客服判定",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-18 09:00:00",
+    "trigger": "客服后台操作已完成订单。（买家卖家都有）",
+    "content": {
+      "zh": {
+        "title": "订单完成-客服判定",
+        "body": "客服已将这笔订单标记为完成。买家和卖家都可以在订单中查看该结果。"
+      },
+      "en": {
+        "title": "Order completed by support",
+        "body": "Customer service has marked this order as completed. Both the buyer and the seller can review the result."
+      },
+      "hi": {
+        "title": "सपोर्ट ने ऑर्डर पूरा किया",
+        "body": "कस्टमर सर्विस ने इस ऑर्डर को पूरा चिह्नित किया है। खरीदार और विक्रेता दोनों परिणाम देख सकते हैं।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-18 10:07:00",
+        "content": {
+          "zh": {
+            "title": "订单失败-客服判定",
+            "body": "客服已将这笔未付款订单标记为失败。可前往订单详情查看处理结果。"
+          },
+          "en": {
+            "title": "Order failed by support",
+            "body": "Customer service has marked this unpaid order as failed. Open the order detail to review the result."
+          },
+          "hi": {
+            "title": "सपोर्ट ने ऑर्डर विफल किया",
+            "body": "कस्टमर सर्विस ने इस अवैतनिक ऑर्डर को विफल चिह्नित किया है। परिणाम के लिए ऑर्डर विवरण खोलें।"
+          }
+        },
+        "jump": {
+          "target": "order",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看订单",
+            "en": "View order",
+            "hi": "ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026102",
+    "name": "订单失败-客服判定",
+    "business": "订单",
+    "event": "订单失败-客服判定",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-18 10:07:00",
+    "trigger": "客服后台操作未付款订单。（买家卖家都有）",
+    "content": {
+      "zh": {
+        "title": "订单失败-客服判定",
+        "body": "客服已将这笔未付款订单标记为失败。可前往订单详情查看处理结果。"
+      },
+      "en": {
+        "title": "Order failed by support",
+        "body": "Customer service has marked this unpaid order as failed. Open the order detail to review the result."
+      },
+      "hi": {
+        "title": "सपोर्ट ने ऑर्डर विफल किया",
+        "body": "कस्टमर सर्विस ने इस अवैतनिक ऑर्डर को विफल चिह्नित किया है। परिणाम के लिए ऑर्डर विवरण खोलें।"
+      }
+    },
+    "jump": {
+      "target": "order",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-18 11:14:00",
+        "content": {
+          "zh": {
+            "title": "订单完成-系统判定",
+            "body": "系统已自动确认这笔订单完成。买家和卖家都可以查看最终结果。"
+          },
+          "en": {
+            "title": "Order completed by system",
+            "body": "The system has automatically confirmed this order as completed. Both the buyer and the seller can review the final result."
+          },
+          "hi": {
+            "title": "सिस्टम ने ऑर्डर पूरा किया",
+            "body": "सिस्टम ने इस ऑर्डर को अपने आप पूरा पुष्ट कर दिया है। खरीदार और विक्रेता अंतिम परिणाम देख सकते हैं।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026103",
+    "name": "订单完成-系统判定",
+    "business": "订单",
+    "event": "订单完成-系统判定",
+    "category": "交易",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-18 11:14:00",
+    "trigger": "系统自动成功订单。（买家卖家都有）",
+    "content": {
+      "zh": {
+        "title": "订单完成-系统判定",
+        "body": "系统已自动确认这笔订单完成。买家和卖家都可以查看最终结果。"
+      },
+      "en": {
+        "title": "Order completed by system",
+        "body": "The system has automatically confirmed this order as completed. Both the buyer and the seller can review the final result."
+      },
+      "hi": {
+        "title": "सिस्टम ने ऑर्डर पूरा किया",
+        "body": "सिस्टम ने इस ऑर्डर को अपने आप पूरा पुष्ट कर दिया है। खरीदार और विक्रेता अंतिम परिणाम देख सकते हैं।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-19 12:21:00",
+        "content": {
+          "zh": {
+            "title": "订单失败-系统判定",
+            "body": "系统已自动将这笔订单判定为失败。可前往订单详情查看原因。"
+          },
+          "en": {
+            "title": "Order failed by system",
+            "body": "The system has automatically marked this order as failed. Open the order detail to see why."
+          },
+          "hi": {
+            "title": "सिस्टम ने ऑर्डर विफल किया",
+            "body": "सिस्टम ने इस ऑर्डर को अपने आप विफल चिह्नित किया है। कारण के लिए ऑर्डर विवरण खोलें।"
+          }
+        },
+        "jump": {
+          "target": "order",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看订单",
+            "en": "View order",
+            "hi": "ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026104",
+    "name": "订单失败-系统判定",
+    "business": "订单",
+    "event": "订单失败-系统判定",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-19 12:21:00",
+    "trigger": "系统自动失败订单。（买家卖家都有）",
+    "content": {
+      "zh": {
+        "title": "订单失败-系统判定",
+        "body": "系统已自动将这笔订单判定为失败。可前往订单详情查看原因。"
+      },
+      "en": {
+        "title": "Order failed by system",
+        "body": "The system has automatically marked this order as failed. Open the order detail to see why."
+      },
+      "hi": {
+        "title": "सिस्टम ने ऑर्डर विफल किया",
+        "body": "सिस्टम ने इस ऑर्डर को अपने आप विफल चिह्नित किया है। कारण के लिए ऑर्डर विवरण खोलें।"
+      }
+    },
+    "jump": {
+      "target": "order",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-19 13:28:00",
+        "content": {
+          "zh": {
+            "title": "订单即将过期",
+            "body": "你有一笔待支付订单，收银台进度已到 80%，即将超时。请尽快完成支付。"
+          },
+          "en": {
+            "title": "Order expiring soon",
+            "body": "You have an order waiting for payment. The cashier has reached 80% and the order is about to time out. Please pay soon."
+          },
+          "hi": {
+            "title": "ऑर्डर जल्द समाप्त होगा",
+            "body": "आपका एक ऑर्डर भुगतान की प्रतीक्षा में है। कैशियर 80% तक पहुँच गया है और समय जल्द समाप्त होगा। कृपया जल्दी भुगतान करें।"
+          }
+        },
+        "jump": {
+          "target": "cashier",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "打开收银台",
+            "en": "Open cashier",
+            "hi": "कैशियर खोलें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026105",
+    "name": "订单即将过期",
+    "business": "订单",
+    "event": "订单即将过期",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-19 13:28:00",
+    "trigger": "存在待支付订单，在买家收银台达到 80% 时触发。（仅买家）",
+    "content": {
+      "zh": {
+        "title": "订单即将过期",
+        "body": "你有一笔待支付订单，收银台进度已到 80%，即将超时。请尽快完成支付。"
+      },
+      "en": {
+        "title": "Order expiring soon",
+        "body": "You have an order waiting for payment. The cashier has reached 80% and the order is about to time out. Please pay soon."
+      },
+      "hi": {
+        "title": "ऑर्डर जल्द समाप्त होगा",
+        "body": "आपका एक ऑर्डर भुगतान की प्रतीक्षा में है। कैशियर 80% तक पहुँच गया है और समय जल्द समाप्त होगा। कृपया जल्दी भुगतान करें।"
+      }
+    },
+    "jump": {
+      "target": "cashier",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "打开收银台",
+        "en": "Open cashier",
+        "hi": "कैशियर खोलें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-19 14:35:00",
+        "content": {
+          "zh": {
+            "title": "订单已超时",
+            "body": "这笔订单已超过支付时限，状态已变为支付超时。可前往订单详情查看。"
+          },
+          "en": {
+            "title": "Order timed out",
+            "body": "This order has passed the payment deadline and is now marked as payment timeout. Open the order detail to review it."
+          },
+          "hi": {
+            "title": "ऑर्डर का समय समाप्त",
+            "body": "इस ऑर्डर की भुगतान समय-सीमा बीत चुकी है और स्थिति भुगतान समय-समाप्ति हो गई है। ऑर्डर विवरण देखें।"
+          }
+        },
+        "jump": {
+          "target": "order",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看订单",
+            "en": "View order",
+            "hi": "ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026106",
+    "name": "订单已超时",
+    "business": "订单",
+    "event": "订单已超时",
+    "category": "交易",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-19 14:35:00",
+    "trigger": "订单状态流转为支付超时。（仅买家）",
+    "content": {
+      "zh": {
+        "title": "订单已超时",
+        "body": "这笔订单已超过支付时限，状态已变为支付超时。可前往订单详情查看。"
+      },
+      "en": {
+        "title": "Order timed out",
+        "body": "This order has passed the payment deadline and is now marked as payment timeout. Open the order detail to review it."
+      },
+      "hi": {
+        "title": "ऑर्डर का समय समाप्त",
+        "body": "इस ऑर्डर की भुगतान समय-सीमा बीत चुकी है और स्थिति भुगतान समय-समाप्ति हो गई है। ऑर्डर विवरण देखें।"
+      }
+    },
+    "jump": {
+      "target": "order",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-20 15:42:00",
+        "content": {
+          "zh": {
+            "title": "订单成功-补充完成",
+            "body": "这笔订单已通过补单完成入账。可前往订单详情查看补充结果。"
+          },
+          "en": {
+            "title": "Order supplemented",
+            "body": "This order has been credited through a supplement. Open the order detail to review the result."
+          },
+          "hi": {
+            "title": "ऑर्डर पूरक पूरा",
+            "body": "यह ऑर्डर पूरक के माध्यम से जमा हो चुका है। परिणाम के लिए ऑर्डर विवरण खोलें।"
+          }
+        },
+        "jump": {
+          "target": "order",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看订单",
+            "en": "View order",
+            "hi": "ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026107",
+    "name": "订单成功-补充完成",
+    "business": "订单",
+    "event": "订单成功-补充完成",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-20 15:42:00",
+    "trigger": "系统自动补单或者客服后台操作补单。（仅买家）",
+    "content": {
+      "zh": {
+        "title": "订单成功-补充完成",
+        "body": "这笔订单已通过补单完成入账。可前往订单详情查看补充结果。"
+      },
+      "en": {
+        "title": "Order supplemented",
+        "body": "This order has been credited through a supplement. Open the order detail to review the result."
+      },
+      "hi": {
+        "title": "ऑर्डर पूरक पूरा",
+        "body": "यह ऑर्डर पूरक के माध्यम से जमा हो चुका है। परिणाम के लिए ऑर्डर विवरण खोलें।"
+      }
+    },
+    "jump": {
+      "target": "order",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-20 16:49:00",
+        "content": {
+          "zh": {
+            "title": "订单成功-申诉成功",
+            "body": "你发起的买入申诉已成功，订单已按申诉结果完成处理。"
+          },
+          "en": {
+            "title": "Appeal approved",
+            "body": "Your buy appeal has succeeded, and the order has been updated with the appeal result."
+          },
+          "hi": {
+            "title": "अपील सफल",
+            "body": "आपकी खरीद अपील सफल हो गई है, और ऑर्डर अपील के परिणाम के अनुसार पूरा हो गया है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026108",
+    "name": "订单成功-申诉成功",
+    "business": "订单",
+    "event": "订单成功-申诉成功",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-20 16:49:00",
+    "trigger": "买家发起买入自动申诉后申诉成功。（包含自动或者人工操作申诉成功）（仅买家）",
+    "content": {
+      "zh": {
+        "title": "订单成功-申诉成功",
+        "body": "你发起的买入申诉已成功，订单已按申诉结果完成处理。"
+      },
+      "en": {
+        "title": "Appeal approved",
+        "body": "Your buy appeal has succeeded, and the order has been updated with the appeal result."
+      },
+      "hi": {
+        "title": "अपील सफल",
+        "body": "आपकी खरीद अपील सफल हो गई है, और ऑर्डर अपील के परिणाम के अनुसार पूरा हो गया है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-20 09:56:00",
+        "content": {
+          "zh": {
+            "title": "订单失败-申诉失败",
+            "body": "你发起的买入申诉未通过，订单维持失败结果。"
+          },
+          "en": {
+            "title": "Appeal rejected",
+            "body": "Your buy appeal was not approved. The order remains failed."
+          },
+          "hi": {
+            "title": "अपील असफल",
+            "body": "आपकी खरीद अपील स्वीकृत नहीं हुई। ऑर्डर विफल परिणाम पर ही रहेगा।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026109",
+    "name": "订单失败-申诉失败",
+    "business": "订单",
+    "event": "订单失败-申诉失败",
+    "category": "交易",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-20 09:56:00",
+    "trigger": "买家发起买入自动申诉后申诉失败。（包含自动或者人工操作申诉失败）（仅买家）",
+    "content": {
+      "zh": {
+        "title": "订单失败-申诉失败",
+        "body": "你发起的买入申诉未通过，订单维持失败结果。"
+      },
+      "en": {
+        "title": "Appeal rejected",
+        "body": "Your buy appeal was not approved. The order remains failed."
+      },
+      "hi": {
+        "title": "अपील असफल",
+        "body": "आपकी खरीद अपील स्वीकृत नहीं हुई। ऑर्डर विफल परिणाम पर ही रहेगा।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-21 10:03:00",
+        "content": {
+          "zh": {
+            "title": "卖单超时取消",
+            "body": "继续匹配的等待时间已结束，且未点击继续匹配。该卖单已变为撮合超时。"
+          },
+          "en": {
+            "title": "Sell order timed out",
+            "body": "The waiting time to continue matching has ended, and Continue matching was not selected. This sell order is now a matching timeout."
+          },
+          "hi": {
+            "title": "बिक्री ऑर्डर समय-समाप्त",
+            "body": "मैचिंग जारी रखने की प्रतीक्षा समाप्त हो गई और जारी रखें नहीं चुना गया। यह बिक्री ऑर्डर अब मैचिंग समय-समाप्ति है।"
+          }
+        },
+        "jump": {
+          "target": "order",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看订单",
+            "en": "View order",
+            "hi": "ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026110",
+    "name": "卖单超时取消",
+    "business": "订单",
+    "event": "卖单超时取消",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-21 10:03:00",
+    "trigger": "等待继续匹配的时限到，卖家没有点【继续匹配】，卖单变为【撮合超时】。（仅卖家）",
+    "content": {
+      "zh": {
+        "title": "卖单超时取消",
+        "body": "继续匹配的等待时间已结束，且未点击继续匹配。该卖单已变为撮合超时。"
+      },
+      "en": {
+        "title": "Sell order timed out",
+        "body": "The waiting time to continue matching has ended, and Continue matching was not selected. This sell order is now a matching timeout."
+      },
+      "hi": {
+        "title": "बिक्री ऑर्डर समय-समाप्त",
+        "body": "मैचिंग जारी रखने की प्रतीक्षा समाप्त हो गई और जारी रखें नहीं चुना गया। यह बिक्री ऑर्डर अब मैचिंग समय-समाप्ति है।"
+      }
+    },
+    "jump": {
+      "target": "order",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-21 11:10:00",
+        "content": {
+          "zh": {
+            "title": "订单部分成功结束",
+            "body": "卖出母订单已按部分成功结束，未成交部分不再继续匹配。"
+          },
+          "en": {
+            "title": "Parent order partially completed",
+            "body": "The parent sell order has ended as partially completed. The unmatched amount will not continue matching."
+          },
+          "hi": {
+            "title": "मूल ऑर्डर आंशिक रूप से पूरा",
+            "body": "मूल बिक्री ऑर्डर आंशिक सफलता के साथ समाप्त हो गया है। शेष राशि की मैचिंग जारी नहीं रहेगी।"
+          }
+        },
+        "jump": {
+          "target": "parentOrder",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看母单",
+            "en": "View parent order",
+            "hi": "मूल ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026111",
+    "name": "订单部分成功结束",
+    "business": "订单",
+    "event": "订单部分成功结束",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-21 11:10:00",
+    "trigger": "卖出母订单已部分成功的状态完结。（仅卖家）",
+    "content": {
+      "zh": {
+        "title": "订单部分成功结束",
+        "body": "卖出母订单已按部分成功结束，未成交部分不再继续匹配。"
+      },
+      "en": {
+        "title": "Parent order partially completed",
+        "body": "The parent sell order has ended as partially completed. The unmatched amount will not continue matching."
+      },
+      "hi": {
+        "title": "मूल ऑर्डर आंशिक रूप से पूरा",
+        "body": "मूल बिक्री ऑर्डर आंशिक सफलता के साथ समाप्त हो गया है। शेष राशि की मैचिंग जारी नहीं रहेगी।"
+      }
+    },
+    "jump": {
+      "target": "parentOrder",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看母单",
+        "en": "View parent order",
+        "hi": "मूल ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-21 12:17:00",
+        "content": {
+          "zh": {
+            "title": "订单被冻结",
+            "body": "该卖出订单已被冻结，对应金额暂不可用。可前往订单详情查看冻结结果。"
+          },
+          "en": {
+            "title": "Order frozen",
+            "body": "This sell order has been frozen, and the related amount is temporarily unavailable. Open the order detail to review the freeze."
+          },
+          "hi": {
+            "title": "ऑर्डर फ्रीज",
+            "body": "यह बिक्री ऑर्डर फ्रीज हो गया है और संबंधित राशि अभी उपलब्ध नहीं है। फ्रीज परिणाम के लिए ऑर्डर विवरण खोलें।"
+          }
+        },
+        "jump": {
+          "target": "order",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看订单",
+            "en": "View order",
+            "hi": "ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026112",
+    "name": "订单被冻结",
+    "business": "订单",
+    "event": "订单被冻结",
+    "category": "交易",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-21 12:17:00",
+    "trigger": "触发是否被冻结标签=是（仅卖家）",
+    "content": {
+      "zh": {
+        "title": "订单被冻结",
+        "body": "该卖出订单已被冻结，对应金额暂不可用。可前往订单详情查看冻结结果。"
+      },
+      "en": {
+        "title": "Order frozen",
+        "body": "This sell order has been frozen, and the related amount is temporarily unavailable. Open the order detail to review the freeze."
+      },
+      "hi": {
+        "title": "ऑर्डर फ्रीज",
+        "body": "यह बिक्री ऑर्डर फ्रीज हो गया है और संबंधित राशि अभी उपलब्ध नहीं है। फ्रीज परिणाम के लिए ऑर्डर विवरण खोलें।"
+      }
+    },
+    "jump": {
+      "target": "order",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-22 13:24:00",
+        "content": {
+          "zh": {
+            "title": "解冻订单成功",
+            "body": "订单已解除冻结，冻结金额已退回可用余额。"
+          },
+          "en": {
+            "title": "Order unfrozen",
+            "body": "The order has been unfrozen, and the frozen amount has been returned to the available balance."
+          },
+          "hi": {
+            "title": "ऑर्डर अनफ्रीज सफल",
+            "body": "ऑर्डर का फ्रीज हटा दिया गया है, और फ्रीज राशि उपलब्ध बैलेंस में वापस आ गई है।"
+          }
+        },
+        "jump": {
+          "target": "order",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看订单",
+            "en": "View order",
+            "hi": "ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026113",
+    "name": "解冻订单成功",
+    "business": "订单",
+    "event": "解冻订单成功",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-22 13:24:00",
+    "trigger": "触发是否被冻结标签从是变为否，且退回卖家账户余额。（仅卖家）",
+    "content": {
+      "zh": {
+        "title": "解冻订单成功",
+        "body": "订单已解除冻结，冻结金额已退回可用余额。"
+      },
+      "en": {
+        "title": "Order unfrozen",
+        "body": "The order has been unfrozen, and the frozen amount has been returned to the available balance."
+      },
+      "hi": {
+        "title": "ऑर्डर अनफ्रीज सफल",
+        "body": "ऑर्डर का फ्रीज हटा दिया गया है, और फ्रीज राशि उपलब्ध बैलेंस में वापस आ गई है।"
+      }
+    },
+    "jump": {
+      "target": "order",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-22 14:31:00",
+        "content": {
+          "zh": {
+            "title": "订单解冻并补充扣费",
+            "body": "订单已解除冻结，对应金额已按欠费完成扣减。"
+          },
+          "en": {
+            "title": "Order unfrozen and charged",
+            "body": "The order has been unfrozen, and the related amount has been deducted as arrears."
+          },
+          "hi": {
+            "title": "अनफ्रीज और कटौती पूरी",
+            "body": "ऑर्डर का फ्रीज हटा दिया गया है, और संबंधित राशि बकाया के रूप में काट ली गई है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026114",
+    "name": "订单解冻并补充扣费",
+    "business": "订单",
+    "event": "订单解冻并补充扣费",
+    "category": "交易",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-22 14:31:00",
+    "trigger": "触发是否被冻结标签从是变为否，且金额被欠费下分成功。（仅卖家）",
+    "content": {
+      "zh": {
+        "title": "订单解冻并补充扣费",
+        "body": "订单已解除冻结，对应金额已按欠费完成扣减。"
+      },
+      "en": {
+        "title": "Order unfrozen and charged",
+        "body": "The order has been unfrozen, and the related amount has been deducted as arrears."
+      },
+      "hi": {
+        "title": "अनफ्रीज और कटौती पूरी",
+        "body": "ऑर्डर का फ्रीज हटा दिया गया है, और संबंधित राशि बकाया के रूप में काट ली गई है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-22 15:38:00",
+        "content": {
+          "zh": {
+            "title": "产生欠费",
+            "body": "补单时卖家可用余额不足，未能扣减的金额已记为欠费。可前往订单详情查看。"
+          },
+          "en": {
+            "title": "Arrears created",
+            "body": "The seller available balance was not enough to cover the supplement. The shortfall has been recorded as arrears."
+          },
+          "hi": {
+            "title": "बकाया उत्पन्न",
+            "body": "पूरक के समय विक्रेता का उपलब्ध बैलेंस पर्याप्त नहीं था। न कटी राशि बकाया के रूप में दर्ज हो गई है।"
+          }
+        },
+        "jump": {
+          "target": "order",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "查看订单",
+            "en": "View order",
+            "hi": "ऑर्डर देखें"
+          }
+        },
+        "category": "交易"
+      }
+    ],
+    "id": "TP2026115",
+    "name": "产生欠费",
+    "business": "订单",
+    "event": "产生欠费",
+    "category": "交易",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-22 15:38:00",
+    "trigger": "自动或者人工补单，卖家可用余额不足扣除，产生欠费金额。（仅卖家）",
+    "content": {
+      "zh": {
+        "title": "产生欠费",
+        "body": "补单时卖家可用余额不足，未能扣减的金额已记为欠费。可前往订单详情查看。"
+      },
+      "en": {
+        "title": "Arrears created",
+        "body": "The seller available balance was not enough to cover the supplement. The shortfall has been recorded as arrears."
+      },
+      "hi": {
+        "title": "बकाया उत्पन्न",
+        "body": "पूरक के समय विक्रेता का उपलब्ध बैलेंस पर्याप्त नहीं था। न कटी राशि बकाया के रूप में दर्ज हो गई है।"
+      }
+    },
+    "jump": {
+      "target": "order",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-23 16:45:00",
+        "content": {
+          "zh": {
+            "title": "OTP断连",
+            "body": "有进行中的订单需要重新连接 OTP。同一次断连只会通知一次，请尽快重连。"
+          },
+          "en": {
+            "title": "OTP disconnected",
+            "body": "An order in progress needs the OTP connection again. This disconnection is notified only once. Please reconnect soon."
+          },
+          "hi": {
+            "title": "OTP कनेक्शन टूटा",
+            "body": "एक चालू ऑर्डर के लिए OTP फिर से जोड़ना होगा। एक ही डिस्कनेक्ट की सूचना केवल एक बार जाती है। कृपया जल्दी फिर कनेक्ट करें।"
+          }
+        },
+        "jump": {
+          "target": "home",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "前往首页",
+            "en": "Go to home",
+            "hi": "होम पर जाएँ"
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026116",
+    "name": "OTP断连",
+    "business": "账号",
+    "event": "OTP断连",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-23 16:45:00",
+    "trigger": "存在进行中的需要重连OTP的订单。同次断连只发送一次。",
+    "content": {
+      "zh": {
+        "title": "OTP断连",
+        "body": "有进行中的订单需要重新连接 OTP。同一次断连只会通知一次，请尽快重连。"
+      },
+      "en": {
+        "title": "OTP disconnected",
+        "body": "An order in progress needs the OTP connection again. This disconnection is notified only once. Please reconnect soon."
+      },
+      "hi": {
+        "title": "OTP कनेक्शन टूटा",
+        "body": "एक चालू ऑर्डर के लिए OTP फिर से जोड़ना होगा। एक ही डिस्कनेक्ट की सूचना केवल एक बार जाती है। कृपया जल्दी फिर कनेक्ट करें।"
+      }
+    },
+    "jump": {
+      "target": "home",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "前往首页",
+        "en": "Go to home",
+        "hi": "होम पर जाएँ"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-23 09:52:00",
+        "content": {
+          "zh": {
+            "title": "登录密码已修改",
+            "body": "登录密码已修改成功。如果不是你本人操作，请尽快检查账户安全。"
+          },
+          "en": {
+            "title": "Login password changed",
+            "body": "Your login password has been changed. If this was not you, please check your account security."
+          },
+          "hi": {
+            "title": "लॉगिन पासवर्ड बदला गया",
+            "body": "लॉगिन पासवर्ड बदल दिया गया है। यदि यह आपने नहीं किया, तो खाते की सुरक्षा जाँचें।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026117",
+    "name": "登录密码已修改",
+    "business": "账号",
+    "event": "登录密码已修改",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-23 09:52:00",
+    "trigger": "通过【忘记密码】重置登录密码成功；或在安全中心修改登录密码成功",
+    "content": {
+      "zh": {
+        "title": "登录密码已修改",
+        "body": "登录密码已修改成功。如果不是你本人操作，请尽快检查账户安全。"
+      },
+      "en": {
+        "title": "Login password changed",
+        "body": "Your login password has been changed. If this was not you, please check your account security."
+      },
+      "hi": {
+        "title": "लॉगिन पासवर्ड बदला गया",
+        "body": "लॉगिन पासवर्ड बदल दिया गया है। यदि यह आपने नहीं किया, तो खाते की सुरक्षा जाँचें।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-23 10:59:00",
+        "content": {
+          "zh": {
+            "title": "支付密码已设置",
+            "body": "支付密码已设置成功。之后可以使用支付密码完成确认。"
+          },
+          "en": {
+            "title": "Payment password set",
+            "body": "Your payment password has been set. You can use it for confirmation from now on."
+          },
+          "hi": {
+            "title": "भुगतान पासवर्ड सेट",
+            "body": "भुगतान पासवर्ड सेट हो गया है। अब आप पुष्टि के लिए इसका उपयोग कर सकते हैं।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026118",
+    "name": "支付密码已设置",
+    "business": "账号",
+    "event": "支付密码已设置",
+    "category": "账户",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-23 10:59:00",
+    "trigger": "账号第一次设置支付密码成功",
+    "content": {
+      "zh": {
+        "title": "支付密码已设置",
+        "body": "支付密码已设置成功。之后可以使用支付密码完成确认。"
+      },
+      "en": {
+        "title": "Payment password set",
+        "body": "Your payment password has been set. You can use it for confirmation from now on."
+      },
+      "hi": {
+        "title": "भुगतान पासवर्ड सेट",
+        "body": "भुगतान पासवर्ड सेट हो गया है। अब आप पुष्टि के लिए इसका उपयोग कर सकते हैं।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-24 11:06:00",
+        "content": {
+          "zh": {
+            "title": "支付密码已修改",
+            "body": "支付密码已修改成功。如果不是你本人操作，请尽快检查账户安全。"
+          },
+          "en": {
+            "title": "Payment password changed",
+            "body": "Your payment password has been changed. If this was not you, please check your account security."
+          },
+          "hi": {
+            "title": "भुगतान पासवर्ड बदला गया",
+            "body": "भुगतान पासवर्ड बदल दिया गया है। यदि यह आपने नहीं किया, तो खाते की सुरक्षा जाँचें।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026119",
+    "name": "支付密码已修改",
+    "business": "账号",
+    "event": "支付密码已修改",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-24 11:06:00",
+    "trigger": "用旧密码修改支付密码成功；或通过【忘记旧密码？】验证后重新设置成功。账号以前设置过支付密码的，都写这一条",
+    "content": {
+      "zh": {
+        "title": "支付密码已修改",
+        "body": "支付密码已修改成功。如果不是你本人操作，请尽快检查账户安全。"
+      },
+      "en": {
+        "title": "Payment password changed",
+        "body": "Your payment password has been changed. If this was not you, please check your account security."
+      },
+      "hi": {
+        "title": "भुगतान पासवर्ड बदला गया",
+        "body": "भुगतान पासवर्ड बदल दिया गया है। यदि यह आपने नहीं किया, तो खाते की सुरक्षा जाँचें।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-24 12:13:00",
+        "content": {
+          "zh": {
+            "title": "支付密码已锁定",
+            "body": "支付密码连续输入错误已达上限，当前已被锁定。请稍后再试，或通过找回流程重新设置。"
+          },
+          "en": {
+            "title": "Payment password locked",
+            "body": "The payment password was entered incorrectly too many times and is now locked. Try again later, or reset it through account recovery."
+          },
+          "hi": {
+            "title": "भुगतान पासवर्ड लॉक",
+            "body": "भुगतान पासवर्ड कई बार गलत होने पर लॉक हो गया है। बाद में फिर कोशिश करें, या पुनर्प्राप्ति से नया पासवर्ड सेट करें।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026120",
+    "name": "支付密码已锁定",
+    "business": "账号",
+    "event": "支付密码已锁定",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-24 12:13:00",
+    "trigger": "支付密码连续输错达到上限，被锁定",
+    "content": {
+      "zh": {
+        "title": "支付密码已锁定",
+        "body": "支付密码连续输入错误已达上限，当前已被锁定。请稍后再试，或通过找回流程重新设置。"
+      },
+      "en": {
+        "title": "Payment password locked",
+        "body": "The payment password was entered incorrectly too many times and is now locked. Try again later, or reset it through account recovery."
+      },
+      "hi": {
+        "title": "भुगतान पासवर्ड लॉक",
+        "body": "भुगतान पासवर्ड कई बार गलत होने पर लॉक हो गया है। बाद में फिर कोशिश करें, या पुनर्प्राप्ति से नया पासवर्ड सेट करें।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-24 13:20:00",
+        "content": {
+          "zh": {
+            "title": "收款信息已添加",
+            "body": "你已成功添加收款信息，之后可以使用该方式收款。"
+          },
+          "en": {
+            "title": "Receiving account added",
+            "body": "You have added a receiving account. It can be used for collections from now on."
+          },
+          "hi": {
+            "title": "प्राप्ति जानकारी जोड़ी गई",
+            "body": "आपने प्राप्ति जानकारी जोड़ दी है। अब इस तरीके से राशि प्राप्त की जा सकती है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026121",
+    "name": "收款信息已添加",
+    "business": "账号",
+    "event": "收款信息已添加",
+    "category": "账户",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-24 13:20:00",
+    "trigger": "会员在客户端成功添加收款信息。（客服后台添加不推送站内信）",
+    "content": {
+      "zh": {
+        "title": "收款信息已添加",
+        "body": "你已成功添加收款信息，之后可以使用该方式收款。"
+      },
+      "en": {
+        "title": "Receiving account added",
+        "body": "You have added a receiving account. It can be used for collections from now on."
+      },
+      "hi": {
+        "title": "प्राप्ति जानकारी जोड़ी गई",
+        "body": "आपने प्राप्ति जानकारी जोड़ दी है। अब इस तरीके से राशि प्राप्त की जा सकती है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-25 14:27:00",
+        "content": {
+          "zh": {
+            "title": "收款信息被修改",
+            "body": "客服已修改你的收款信息。请核对最新内容是否正确。"
+          },
+          "en": {
+            "title": "Receiving account updated",
+            "body": "Customer service has updated your receiving account. Please check that the latest details are correct."
+          },
+          "hi": {
+            "title": "प्राप्ति जानकारी बदली गई",
+            "body": "कस्टमर सर्विस ने आपकी प्राप्ति जानकारी बदल दी है। कृपया नया विवरण जाँच लें।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026122",
+    "name": "收款信息被修改",
+    "business": "账号",
+    "event": "收款信息被修改",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-25 14:27:00",
+    "trigger": "客服在后台修改用户的收款信息",
+    "content": {
+      "zh": {
+        "title": "收款信息被修改",
+        "body": "客服已修改你的收款信息。请核对最新内容是否正确。"
+      },
+      "en": {
+        "title": "Receiving account updated",
+        "body": "Customer service has updated your receiving account. Please check that the latest details are correct."
+      },
+      "hi": {
+        "title": "प्राप्ति जानकारी बदली गई",
+        "body": "कस्टमर सर्विस ने आपकी प्राप्ति जानकारी बदल दी है। कृपया नया विवरण जाँच लें।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-25 15:34:00",
+        "content": {
+          "zh": {
+            "title": "收款信息被禁用",
+            "body": "客服已禁用你的收款信息。禁用期间无法使用该收款方式。"
+          },
+          "en": {
+            "title": "Receiving account disabled",
+            "body": "Customer service has disabled your receiving account. It cannot be used while the restriction is in effect."
+          },
+          "hi": {
+            "title": "प्राप्ति जानकारी अक्षम",
+            "body": "कस्टमर सर्विस ने आपकी प्राप्ति जानकारी अक्षम कर दी है। इस दौरान इस तरीके से राशि नहीं मिल सकती।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026123",
+    "name": "收款信息被禁用",
+    "business": "账号",
+    "event": "收款信息被禁用",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-25 15:34:00",
+    "trigger": "客服在后台禁用用户的收款信息（限时或永久）",
+    "content": {
+      "zh": {
+        "title": "收款信息被禁用",
+        "body": "客服已禁用你的收款信息。禁用期间无法使用该收款方式。"
+      },
+      "en": {
+        "title": "Receiving account disabled",
+        "body": "Customer service has disabled your receiving account. It cannot be used while the restriction is in effect."
+      },
+      "hi": {
+        "title": "प्राप्ति जानकारी अक्षम",
+        "body": "कस्टमर सर्विस ने आपकी प्राप्ति जानकारी अक्षम कर दी है। इस दौरान इस तरीके से राशि नहीं मिल सकती।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-25 16:41:00",
+        "content": {
+          "zh": {
+            "title": "收款信息已恢复",
+            "body": "你的收款信息已恢复可用，可以继续使用该收款方式。"
+          },
+          "en": {
+            "title": "Receiving account restored",
+            "body": "Your receiving account is available again and can be used for collections."
+          },
+          "hi": {
+            "title": "प्राप्ति जानकारी बहाल",
+            "body": "आपकी प्राप्ति जानकारी फिर से उपलब्ध है और इसका उपयोग जारी रखा जा सकता है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026124",
+    "name": "收款信息已恢复",
+    "business": "账号",
+    "event": "收款信息已恢复",
+    "category": "账户",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-25 16:41:00",
+    "trigger": "客服在后台启用；或限时禁用到期自动恢复",
+    "content": {
+      "zh": {
+        "title": "收款信息已恢复",
+        "body": "你的收款信息已恢复可用，可以继续使用该收款方式。"
+      },
+      "en": {
+        "title": "Receiving account restored",
+        "body": "Your receiving account is available again and can be used for collections."
+      },
+      "hi": {
+        "title": "प्राप्ति जानकारी बहाल",
+        "body": "आपकी प्राप्ति जानकारी फिर से उपलब्ध है और इसका उपयोग जारी रखा जा सकता है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-26 09:48:00",
+        "content": {
+          "zh": {
+            "title": "收款信息已删除",
+            "body": "客服已删除你的收款信息，该收款方式不再可用。"
+          },
+          "en": {
+            "title": "Receiving account removed",
+            "body": "Customer service has deleted your receiving account. This collection method is no longer available."
+          },
+          "hi": {
+            "title": "प्राप्ति जानकारी हटाई गई",
+            "body": "कस्टमर सर्विस ने आपकी प्राप्ति जानकारी हटा दी है। यह प्राप्ति तरीका अब उपलब्ध नहीं है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026125",
+    "name": "收款信息已删除",
+    "business": "账号",
+    "event": "收款信息已删除",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-26 09:48:00",
+    "trigger": "客服在后台删除用户的收款信息",
+    "content": {
+      "zh": {
+        "title": "收款信息已删除",
+        "body": "客服已删除你的收款信息，该收款方式不再可用。"
+      },
+      "en": {
+        "title": "Receiving account removed",
+        "body": "Customer service has deleted your receiving account. This collection method is no longer available."
+      },
+      "hi": {
+        "title": "प्राप्ति जानकारी हटाई गई",
+        "body": "कस्टमर सर्विस ने आपकी प्राप्ति जानकारी हटा दी है। यह प्राप्ति तरीका अब उपलब्ध नहीं है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-26 10:55:00",
+        "content": {
+          "zh": {
+            "title": "实名认证已通过",
+            "body": "实名认证已通过，账户已完成认证。"
+          },
+          "en": {
+            "title": "Identity verified",
+            "body": "Your identity verification has been approved. The account is now verified."
+          },
+          "hi": {
+            "title": "पहचान सत्यापित",
+            "body": "वास्तविक नाम सत्यापन स्वीकृत हो गया है। खाता अब सत्यापित है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026126",
+    "name": "实名认证已通过",
+    "business": "账号",
+    "event": "实名认证已通过",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-26 10:55:00",
+    "trigger": "会员实名认证状态流转为已认证或者手动认证",
+    "content": {
+      "zh": {
+        "title": "实名认证已通过",
+        "body": "实名认证已通过，账户已完成认证。"
+      },
+      "en": {
+        "title": "Identity verified",
+        "body": "Your identity verification has been approved. The account is now verified."
+      },
+      "hi": {
+        "title": "पहचान सत्यापित",
+        "body": "वास्तविक नाम सत्यापन स्वीकृत हो गया है। खाता अब सत्यापित है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-26 11:02:00",
+        "content": {
+          "zh": {
+            "title": "实名认证已解除",
+            "body": "客服已解除你的实名认证，当前账户不再处于已认证状态。"
+          },
+          "en": {
+            "title": "Identity verification removed",
+            "body": "Customer service has removed your identity verification. This account is no longer verified."
+          },
+          "hi": {
+            "title": "सत्यापन हटाया गया",
+            "body": "कस्टमर सर्विस ने आपका वास्तविक नाम सत्यापन हटा दिया है। खाता अब सत्यापित स्थिति में नहीं है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026127",
+    "name": "实名认证已解除",
+    "business": "账号",
+    "event": "实名认证已解除",
+    "category": "账户",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-26 11:02:00",
+    "trigger": "客服在后台操作用户实名状态解除",
+    "content": {
+      "zh": {
+        "title": "实名认证已解除",
+        "body": "客服已解除你的实名认证，当前账户不再处于已认证状态。"
+      },
+      "en": {
+        "title": "Identity verification removed",
+        "body": "Customer service has removed your identity verification. This account is no longer verified."
+      },
+      "hi": {
+        "title": "सत्यापन हटाया गया",
+        "body": "कस्टमर सर्विस ने आपका वास्तविक नाम सत्यापन हटा दिया है। खाता अब सत्यापित स्थिति में नहीं है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-27 12:09:00",
+        "content": {
+          "zh": {
+            "title": "邮箱绑定成功",
+            "body": "邮箱已绑定成功，之后可用于账户验证。"
+          },
+          "en": {
+            "title": "Email linked",
+            "body": "Your email has been linked and can be used for account verification."
+          },
+          "hi": {
+            "title": "ईमेल जुड़ गया",
+            "body": "ईमेल सफलतापूर्वक जुड़ गया है और अब खाता सत्यापन के लिए उपयोग हो सकता है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026128",
+    "name": "邮箱绑定成功",
+    "business": "账号",
+    "event": "邮箱绑定成功",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-27 12:09:00",
+    "trigger": "会员在客户端绑定邮箱成功",
+    "content": {
+      "zh": {
+        "title": "邮箱绑定成功",
+        "body": "邮箱已绑定成功，之后可用于账户验证。"
+      },
+      "en": {
+        "title": "Email linked",
+        "body": "Your email has been linked and can be used for account verification."
+      },
+      "hi": {
+        "title": "ईमेल जुड़ गया",
+        "body": "ईमेल सफलतापूर्वक जुड़ गया है और अब खाता सत्यापन के लिए उपयोग हो सकता है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-27 13:16:00",
+        "content": {
+          "zh": {
+            "title": "邮箱更换成功",
+            "body": "邮箱已更换成功。如果不是你本人操作，请尽快检查账户安全。"
+          },
+          "en": {
+            "title": "Email changed",
+            "body": "Your email has been changed. If this was not you, please check your account security."
+          },
+          "hi": {
+            "title": "ईमेल बदला गया",
+            "body": "ईमेल बदल दिया गया है। यदि यह आपने नहीं किया, तो खाते की सुरक्षा जाँचें।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026129",
+    "name": "邮箱更换成功",
+    "business": "账号",
+    "event": "邮箱更换成功",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-27 13:16:00",
+    "trigger": "会员在客户端更换邮箱成功",
+    "content": {
+      "zh": {
+        "title": "邮箱更换成功",
+        "body": "邮箱已更换成功。如果不是你本人操作，请尽快检查账户安全。"
+      },
+      "en": {
+        "title": "Email changed",
+        "body": "Your email has been changed. If this was not you, please check your account security."
+      },
+      "hi": {
+        "title": "ईमेल बदला गया",
+        "body": "ईमेल बदल दिया गया है। यदि यह आपने नहीं किया, तो खाते की सुरक्षा जाँचें।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-27 14:23:00",
+        "content": {
+          "zh": {
+            "title": "平台关联成功",
+            "body": "新的商户关联已激活，可在关联平台中查看。"
+          },
+          "en": {
+            "title": "Merchant linked",
+            "body": "A new merchant link has been activated. You can review it in linked platforms."
+          },
+          "hi": {
+            "title": "प्लेटफ़ॉर्म लिंक सक्रिय",
+            "body": "नया व्यापारी संबंध सक्रिय हो गया है। इसे जुड़े प्लेटफ़ॉर्म में देखा जा सकता है।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026130",
+    "name": "平台关联成功",
+    "business": "账号",
+    "event": "平台关联成功",
+    "category": "账户",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-27 14:23:00",
+    "trigger": "会员激活新的关联商户关系",
+    "content": {
+      "zh": {
+        "title": "平台关联成功",
+        "body": "新的商户关联已激活，可在关联平台中查看。"
+      },
+      "en": {
+        "title": "Merchant linked",
+        "body": "A new merchant link has been activated. You can review it in linked platforms."
+      },
+      "hi": {
+        "title": "प्लेटफ़ॉर्म लिंक सक्रिय",
+        "body": "नया व्यापारी संबंध सक्रिय हो गया है। इसे जुड़े प्लेटफ़ॉर्म में देखा जा सकता है।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.lin",
+        "time": "2026-11-28 15:30:00",
+        "content": {
+          "zh": {
+            "title": "平台关联已解除",
+            "body": "你已取消与该商户的关联。可前往关联平台管理查看当前关联。"
+          },
+          "en": {
+            "title": "Merchant unlinked",
+            "body": "You have removed the link with this merchant. Open linked platform management to review the current links."
+          },
+          "hi": {
+            "title": "प्लेटफ़ॉर्म लिंक हटा",
+            "body": "आपने इस व्यापारी से संबंध हटा दिया है। वर्तमान लिंक देखने के लिए लिंक प्रबंधन खोलें।"
+          }
+        },
+        "jump": {
+          "target": "merchantLink",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "管理关联",
+            "en": "Manage links",
+            "hi": "लिंक प्रबंधित करें"
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026131",
+    "name": "平台关联已解除",
+    "business": "账号",
+    "event": "平台关联已解除",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.lin",
+    "updatedAt": "2026-11-28 15:30:00",
+    "trigger": "会员在关联平台管理页面取消关联商户",
+    "content": {
+      "zh": {
+        "title": "平台关联已解除",
+        "body": "你已取消与该商户的关联。可前往关联平台管理查看当前关联。"
+      },
+      "en": {
+        "title": "Merchant unlinked",
+        "body": "You have removed the link with this merchant. Open linked platform management to review the current links."
+      },
+      "hi": {
+        "title": "प्लेटफ़ॉर्म लिंक हटा",
+        "body": "आपने इस व्यापारी से संबंध हटा दिया है। वर्तमान लिंक देखने के लिए लिंक प्रबंधन खोलें।"
+      }
+    },
+    "jump": {
+      "target": "merchantLink",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "管理关联",
+        "en": "Manage links",
+        "hi": "लिंक प्रबंधित करें"
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "ops.zhao",
+        "time": "2026-11-28 16:37:00",
+        "content": {
+          "zh": {
+            "title": "自动卖出已开启",
+            "body": "你已在客户端手动开启自动卖出。系统自动开启时不会发送这条通知。"
+          },
+          "en": {
+            "title": "Auto sell turned on",
+            "body": "You have manually turned on auto sell in the app. This notice is not sent when the system turns it on."
+          },
+          "hi": {
+            "title": "ऑटो बिक्री चालू",
+            "body": "आपने ऐप में ऑटो बिक्री मैन्युअल रूप से चालू की है। सिस्टम द्वारा चालू करने पर यह सूचना नहीं जाती।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026132",
+    "name": "自动卖出已开启",
+    "business": "账号",
+    "event": "自动卖出已开启",
+    "category": "账户",
+    "version": 1,
+    "operator": "ops.zhao",
+    "updatedAt": "2026-11-28 16:37:00",
+    "trigger": "会员在客户端手动开启自动卖出（系统触发的不推送站内信）",
+    "content": {
+      "zh": {
+        "title": "自动卖出已开启",
+        "body": "你已在客户端手动开启自动卖出。系统自动开启时不会发送这条通知。"
+      },
+      "en": {
+        "title": "Auto sell turned on",
+        "body": "You have manually turned on auto sell in the app. This notice is not sent when the system turns it on."
+      },
+      "hi": {
+        "title": "ऑटो बिक्री चालू",
+        "body": "आपने ऐप में ऑटो बिक्री मैन्युअल रूप से चालू की है। सिस्टम द्वारा चालू करने पर यह सूचना नहीं जाती।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  },
+  {
+    "channel": "站内信",
+    "enabled": true,
+    "versions": [
+      {
+        "version": 1,
+        "operator": "cs.wang",
+        "time": "2026-11-28 09:44:00",
+        "content": {
+          "zh": {
+            "title": "自动卖出已关闭",
+            "body": "你已在客户端手动关闭自动卖出。在安全中心关闭时不会发送这条通知。"
+          },
+          "en": {
+            "title": "Auto sell turned off",
+            "body": "You have manually turned off auto sell in the app. This notice is not sent when it is turned off from the security center."
+          },
+          "hi": {
+            "title": "ऑटो बिक्री बंद",
+            "body": "आपने ऐप में ऑटो बिक्री मैन्युअल रूप से बंद की है। सुरक्षा केंद्र से बंद करने पर यह सूचना नहीं जाती।"
+          }
+        },
+        "jump": {
+          "target": "",
+          "params": "",
+          "path": "",
+          "button": {
+            "zh": "",
+            "en": "",
+            "hi": ""
+          }
+        },
+        "category": "账户"
+      }
+    ],
+    "id": "TP2026133",
+    "name": "自动卖出已关闭",
+    "business": "账号",
+    "event": "自动卖出已关闭",
+    "category": "账户",
+    "version": 1,
+    "operator": "cs.wang",
+    "updatedAt": "2026-11-28 09:44:00",
+    "trigger": "会员在客户端手动关闭自动卖出（安全中心的关闭不推送站内信）",
+    "content": {
+      "zh": {
+        "title": "自动卖出已关闭",
+        "body": "你已在客户端手动关闭自动卖出。在安全中心关闭时不会发送这条通知。"
+      },
+      "en": {
+        "title": "Auto sell turned off",
+        "body": "You have manually turned off auto sell in the app. This notice is not sent when it is turned off from the security center."
+      },
+      "hi": {
+        "title": "ऑटो बिक्री बंद",
+        "body": "आपने ऐप में ऑटो बिक्री मैन्युअल रूप से बंद की है। सुरक्षा केंद्र से बंद करने पर यह सूचना नहीं जाती।"
+      }
+    },
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    }
+  }
+]

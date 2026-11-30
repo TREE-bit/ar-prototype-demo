@@ -1,0 +1,388 @@
+[
+  {
+    "enabled": true,
+    "memberTypes": [
+      "普通会员",
+      "蚂蚁会员"
+    ],
+    "scope": "list",
+    "merchantIds": [],
+    "fileName": "weekend-topup.xlsx",
+    "importRows": [
+      {
+        "memberId": "W10021",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10022",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10033",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10056",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10077",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10102",
+        "result": "有效"
+      }
+    ],
+    "recipients": [
+      "W10021",
+      "W10022",
+      "W10033",
+      "W10056",
+      "W10077",
+      "W10102"
+    ],
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    },
+    "logs": [
+      {
+        "time": "2026-11-28 09:12:06",
+        "operator": "ops.lin",
+        "action": "创建任务",
+        "result": "保存草稿"
+      },
+      {
+        "time": "2026-11-28 10:00:03",
+        "operator": "ops.lin",
+        "action": "正式发送",
+        "result": "成功 6 人"
+      }
+    ],
+    "id": "T20261130001",
+    "name": "周末充值活动提醒",
+    "category": "运营",
+    "progress": "投递成功",
+    "validStart": "2026-11-28 10:00:00",
+    "validEnd": "2026-12-05 23:59:59",
+    "content": {
+      "zh": {
+        "title": "周末充值活动提醒",
+        "body": "本周日 23:59 前完成充值即可获得周末奖励。充值成功后，奖励会记入账户。"
+      },
+      "en": {
+        "title": "Weekend top-up reward",
+        "body": "Top up before Sunday 23:59 to receive the weekend reward. The reward is added after the top-up succeeds."
+      },
+      "hi": {
+        "title": "सप्ताहांत रिचार्ज इनाम",
+        "body": "रविवार 23:59 से पहले रिचार्ज करें और सप्ताहांत इनाम पाएं। रिचार्ज सफल होने के बाद इनाम जोड़ा जाएगा।"
+      }
+    },
+    "creator": "ops.lin",
+    "createdAt": "2026-11-28 09:12:06",
+    "sentAt": "2026-11-28 10:00:03"
+  },
+  {
+    "enabled": true,
+    "memberTypes": [
+      "内部商户会员",
+      "外部商户会员"
+    ],
+    "scope": "type",
+    "merchantIds": [
+      "M10086",
+      "M10021"
+    ],
+    "fileName": "",
+    "importRows": [],
+    "recipients": [
+      "W10021",
+      "W10077",
+      "W10118",
+      "W10102"
+    ],
+    "jump": {
+      "target": "order",
+      "params": "orderId=S20261129018",
+      "path": "/order/detail?orderId=S20261129018",
+      "button": {
+        "zh": "查看订单",
+        "en": "View order",
+        "hi": "ऑर्डर देखें"
+      }
+    },
+    "logs": [
+      {
+        "time": "2026-11-29 08:40:18",
+        "operator": "ops.zhao",
+        "action": "创建任务",
+        "result": "保存草稿"
+      },
+      {
+        "time": "2026-11-29 09:00:11",
+        "operator": "ops.zhao",
+        "action": "正式发送",
+        "result": "成功 3 人，失败 1 人"
+      }
+    ],
+    "id": "T20261130002",
+    "name": "商户通道恢复通知",
+    "category": "账户",
+    "progress": "投递成功",
+    "validStart": "2026-11-29 09:00:00",
+    "validEnd": "2026-12-06 23:59:59",
+    "content": {
+      "zh": {
+        "title": "商户通道恢复通知",
+        "body": "你关联商户的支付通道已恢复，可以继续卖出。"
+      },
+      "en": {
+        "title": "Channel restored",
+        "body": "The payment channel for your linked merchant is available again. You can continue to sell."
+      },
+      "hi": {
+        "title": "चैनल बहाल हो गया",
+        "body": "आपके जुड़े व्यापारी का भुगतान चैनल फिर से उपलब्ध है। आप बिक्री जारी रख सकते हैं।"
+      }
+    },
+    "creator": "ops.zhao",
+    "createdAt": "2026-11-29 08:40:18",
+    "sentAt": "2026-11-29 09:00:11"
+  },
+  {
+    "enabled": false,
+    "memberTypes": [
+      "蚂蚁会员"
+    ],
+    "scope": "list",
+    "merchantIds": [],
+    "fileName": "sell-rule.xlsx",
+    "importRows": [
+      {
+        "memberId": "W10021",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10022",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10048",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10056",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10021",
+        "result": "重复"
+      },
+      {
+        "memberId": "",
+        "result": "空值"
+      },
+      {
+        "memberId": "ABC",
+        "result": "无效"
+      },
+      {
+        "memberId": "W20008",
+        "result": "无权限"
+      }
+    ],
+    "recipients": [],
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    },
+    "logs": [
+      {
+        "time": "2026-11-29 16:22:41",
+        "operator": "ops.lin",
+        "action": "创建任务",
+        "result": "保存草稿"
+      }
+    ],
+    "id": "T20261129008",
+    "name": "卖出规则更新",
+    "category": "交易",
+    "progress": "草稿",
+    "validStart": "2026-12-01 00:00:00",
+    "validEnd": "2026-12-31 23:59:59",
+    "content": {
+      "zh": {
+        "title": "卖出规则更新",
+        "body": "卖出规则将在生效期内更新。下单前请先查看最新说明。"
+      },
+      "en": {
+        "title": "Selling rules update",
+        "body": "The selling rules will be updated during the effective period. Please review the latest instructions before placing a sell order."
+      },
+      "hi": {
+        "title": "बिक्री नियम अपडेट",
+        "body": "प्रभावी अवधि में बिक्री नियम अपडेट होंगे। ऑर्डर से पहले नया निर्देश देख लें।"
+      }
+    },
+    "creator": "ops.lin",
+    "createdAt": "2026-11-29 16:22:41",
+    "sentAt": ""
+  },
+  {
+    "enabled": true,
+    "memberTypes": [
+      "普通会员"
+    ],
+    "scope": "list",
+    "merchantIds": [],
+    "fileName": "risk-notice.xlsx",
+    "importRows": [
+      {
+        "memberId": "W10301",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10240",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10118",
+        "result": "有效"
+      },
+      {
+        "memberId": "W10048",
+        "result": "有效"
+      }
+    ],
+    "recipients": [
+      "W10301",
+      "W10240",
+      "W10118",
+      "W10048"
+    ],
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    },
+    "logs": [
+      {
+        "time": "2026-11-27 11:05:33",
+        "operator": "cs.wang",
+        "action": "创建任务",
+        "result": "保存草稿"
+      },
+      {
+        "time": "2026-11-27 12:00:08",
+        "operator": "cs.wang",
+        "action": "正式发送",
+        "result": "失败 4 人"
+      }
+    ],
+    "id": "T20261128003",
+    "name": "账户限制说明",
+    "category": "账户",
+    "progress": "投递成功",
+    "validStart": "2026-11-27 12:00:00",
+    "validEnd": "2026-12-04 23:59:59",
+    "content": {
+      "zh": {
+        "title": "账户限制说明",
+        "body": "你的账户限制已经生效。请按客户端中的说明处理。"
+      },
+      "en": {
+        "title": "Account restriction notice",
+        "body": "A restriction on your account is now in effect. Follow the instructions shown in the app."
+      },
+      "hi": {
+        "title": "खाता प्रतिबंध सूचना",
+        "body": "आपके खाते पर प्रतिबंध प्रभावी हो गया है। ऐप में दिए निर्देश का पालन करें।"
+      }
+    },
+    "creator": "cs.wang",
+    "createdAt": "2026-11-27 11:05:33",
+    "sentAt": "2026-11-27 12:00:08"
+  },
+  {
+    "enabled": true,
+    "memberTypes": [
+      "普通会员"
+    ],
+    "scope": "type",
+    "merchantIds": [
+      "M10055"
+    ],
+    "fileName": "",
+    "importRows": [],
+    "recipients": [
+      "W10240",
+      "W10301"
+    ],
+    "jump": {
+      "target": "",
+      "params": "",
+      "path": "",
+      "button": {
+        "zh": "",
+        "en": "",
+        "hi": ""
+      }
+    },
+    "logs": [
+      {
+        "time": "2026-11-30 07:46:02",
+        "operator": "ops.zhao",
+        "action": "创建任务",
+        "result": "保存草稿"
+      },
+      {
+        "time": "2026-11-30 08:00:01",
+        "operator": "ops.zhao",
+        "action": "正式发送",
+        "result": "发送中"
+      }
+    ],
+    "id": "T20261127011",
+    "name": "节日运营活动",
+    "category": "运营",
+    "progress": "投递成功",
+    "validStart": "2026-11-30 08:00:00",
+    "validEnd": "2026-12-02 23:59:59",
+    "content": {
+      "zh": {
+        "title": "节日运营活动",
+        "body": "节日活动通知已送达。活动奖励会在消息进入消息中心后记入账户。"
+      },
+      "en": {
+        "title": "Festival campaign",
+        "body": "The festival campaign is being delivered. Rewards are added after the campaign message arrives in your inbox."
+      },
+      "hi": {
+        "title": "त्योहार अभियान",
+        "body": "त्योहार अभियान भेजा जा रहा है। संदेश इनबॉक्स में आने के बाद इनाम जोड़ा जाएगा।"
+      }
+    },
+    "creator": "ops.zhao",
+    "createdAt": "2026-11-30 07:46:02",
+    "sentAt": "2026-11-30 08:00:01"
+  }
+]

@@ -1,0 +1,746 @@
+[
+  {
+    "key": "projectDocs",
+    "label": "项目文档",
+    "children": [
+      {
+        "key": "/fieldNotes/doc",
+        "label": "字段说明"
+      },
+      {
+        "key": "/projectDocs/product",
+        "label": "产品文档"
+      }
+    ]
+  },
+  {
+    "key": "biScreen",
+    "label": "BI看板",
+    "children": [
+      {
+        "key": "/biScreen/dataScreen",
+        "label": "数据大屏"
+      },
+      {
+        "key": "/biScreen/dataOverview",
+        "label": "数据概览"
+      },
+      {
+        "key": "/biScreen/dataRecReport",
+        "label": "对账报表"
+      },
+      {
+        "key": "/biScreen/dataMearchantReport",
+        "label": "商户报表"
+      },
+      {
+        "key": "/biScreen/dataBuyReport",
+        "label": "买入报表"
+      },
+      {
+        "key": "/biScreen/dataSellReport",
+        "label": "卖出报表"
+      },
+      {
+        "key": "/biScreen/dataVisualization",
+        "label": "ARB数据可视化"
+      },
+      {
+        "key": "/biScreen/matchingData",
+        "label": "匹配数据概览"
+      },
+      {
+        "key": "/biScreen/dataToupOverview",
+        "label": "充值数据概览"
+      },
+      {
+        "key": "/biScreen/dataFinancial",
+        "label": "财务数据报表"
+      },
+      {
+        "key": "/biScreen/dataMember",
+        "label": "会员统计看板"
+      },
+      {
+        "key": "/biScreen/dataFundFlows",
+        "label": "资金流向看板"
+      },
+      {
+        "key": "/biScreen/dataIdxCompResult",
+        "label": "指标比对结果表"
+      },
+      {
+        "key": "/biScreen/dataKycTransStats",
+        "label": "KYC交易统计"
+      },
+      {
+        "key": "/biScreen/dataAntMember",
+        "label": "蚂蚁会员统计看板"
+      },
+      {
+        "key": "/biScreen/dataSmsLog",
+        "label": "KYC短信日志明细"
+      },
+      {
+        "key": "/biScreen/dataSendSmsCount",
+        "label": "KYC短信次数日统计"
+      },
+      {
+        "key": "/biScreen/dataSmsVerifyLog",
+        "label": "KYC短信验证日志"
+      },
+      {
+        "key": "/biScreen/dataBankData",
+        "label": "银行接口数据分析"
+      },
+      {
+        "key": "/biScreen/dataAppealOrder",
+        "label": "申诉订单监控"
+      },
+      {
+        "key": "/biScreen/dataArrearsBoard",
+        "label": "欠费监控看板"
+      },
+      {
+        "key": "/biScreen/dataAssemble",
+        "label": "撮合看板"
+      },
+      {
+        "key": "/biScreen/dataBuyUsdt",
+        "label": "USDT买入报表"
+      },
+      {
+        "key": "/biScreen/dataBusinessDatabas",
+        "label": "业务数据库数据量"
+      },
+      {
+        "key": "/biScreen/dataRegAndLogin",
+        "label": "注册和登录基础指标数据"
+      },
+      {
+        "key": "/biScreen/dataMerchantBalance",
+        "label": "商户余额自检报告表"
+      },
+      {
+        "key": "/biScreen/dataNewCustomer",
+        "label": "新客首月转化"
+      },
+      {
+        "key": "/biScreen/dataAntMemberReward",
+        "label": "蚂蚁会员奖励"
+      },
+      {
+        "key": "/biScreen/dataPriviegeEsc",
+        "label": "提权成功率统计"
+      },
+      {
+        "key": "/biScreen/dataTradingBusiness",
+        "label": "自动交易业务监控看板"
+      },
+      {
+        "key": "/biScreen/dataMemberLoginLog",
+        "label": "会员登录日志"
+      },
+      {
+        "key": "/biScreen/dataMemberTrading",
+        "label": "会员交易画像"
+      },
+      {
+        "key": "/biScreen/dataBusinessRealTime",
+        "label": "业务实时监控看板"
+      },
+      {
+        "key": "/biScreen/dataFakeAppBuyAnalysis",
+        "label": "假APP买入分析"
+      },
+      {
+        "key": "/biScreen/dataTrackingAnalytics",
+        "label": "收银台埋点分析"
+      },
+      {
+        "key": "/biScreen/dataUsdtBuyOrder",
+        "label": "USDT买入订单统计"
+      },
+      {
+        "key": "/biScreen/dataFackAppSellAppeal",
+        "label": "假APP卖单申诉分析"
+      }
+    ]
+  },
+  {
+    "key": "order",
+    "label": "订单管理",
+    "children": [
+      {
+        "key": "/order/usdtBuyOrder/index",
+        "label": "USDT买入订单"
+      },
+      {
+        "key": "/order/arrearsOrder",
+        "label": "欠费订单"
+      },
+      {
+        "key": "/order/sellOut/index",
+        "label": "人工卖出订单"
+      },
+      {
+        "key": "/order/matchingPool/index",
+        "label": "母订单列表"
+      },
+      {
+        "key": "/order/buyOrder/index",
+        "label": "买入订单"
+      },
+      {
+        "key": "/order/sale/index",
+        "label": "卖出订单"
+      },
+      {
+        "key": "/order/appeal/index",
+        "label": "申诉订单"
+      },
+      {
+        "key": "/order/assemble/index",
+        "label": "撮合"
+      },
+      {
+        "key": "/order/refundOrder",
+        "label": "退款订单"
+      },
+      {
+        "key": "/order/usdtSellOrder",
+        "label": "USDT提现订单"
+      },
+      {
+        "key": "freeze-log",
+        "label": "冻结解冻日志"
+      }
+    ]
+  },
+  {
+    "key": "kyc",
+    "label": "KYC管理",
+    "children": [
+      {
+        "key": "/kyc/kycBank",
+        "label": "KYC银行列表"
+      },
+      {
+        "key": "/kyc/kycManagerV2",
+        "label": "会员KYC信息"
+      },
+      {
+        "key": "/kyc/kycWaitRec",
+        "label": "卖出KYC待拉取列表"
+      },
+      {
+        "key": "/kyc/kycSellAppealWait",
+        "label": "KYC卖出申诉待拉取列表"
+      },
+      {
+        "key": "/kyc/sellTransRes",
+        "label": "卖出交易流水"
+      },
+      {
+        "key": "/kyc/kycWaitRecBuy",
+        "label": "买入KYC待拉取列表"
+      },
+      {
+        "key": "/kyc/kycBuyAppealRec",
+        "label": "买入申诉流水"
+      },
+      {
+        "key": "/kyc/autoTransRes",
+        "label": "自动交易流水"
+      },
+      {
+        "key": "/kyc/quickWithdrawal",
+        "label": "快捷提现"
+      },
+      {
+        "key": "/kyc/kycCollectionPending",
+        "label": "彩票工单待拉取列表"
+      },
+      {
+        "key": "/kyc/externalChannellCollection",
+        "label": "彩票工单交易流水"
+      },
+      {
+        "key": "/kyc/externalChanellList",
+        "label": "彩票工单通道列表"
+      },
+      {
+        "key": "/kyc/kycReversal",
+        "label": "冲正流水"
+      },
+      {
+        "key": "/kyc/kycBuyAppealFailedRec",
+        "label": "买入申诉失败流水"
+      },
+      {
+        "key": "/kyc/kycTransAbn",
+        "label": "KYC流水状态异常"
+      },
+      {
+        "key": "/kyc/kycFaildRecords",
+        "label": "KYC交易失败流水"
+      },
+      {
+        "key": "/kyc/externalChannelException",
+        "label": "彩票工单异常流水"
+      },
+      {
+        "key": "/kyc/kycBuySuccessRecord",
+        "label": "支付成功流水"
+      },
+      {
+        "key": "/kyc/kycMoreOrder",
+        "label": "KYC多订单列表"
+      },
+      {
+        "key": "/kyc/kycToken",
+        "label": "KYC续Token列表"
+      },
+      {
+        "key": "/kyc/kycOrder",
+        "label": "KYC订单"
+      },
+      {
+        "key": "/kyc/kycSmsLog",
+        "label": "KYC短信日志"
+      },
+      {
+        "key": "/kyc/kycTrading",
+        "label": "upi买卖交易统计"
+      },
+      {
+        "key": "/kyc/kycSmsSuccessLog",
+        "label": "KYC短信发送成功日志"
+      }
+    ]
+  },
+  {
+    "key": "appConfig",
+    "label": "APP管理",
+    "children": [
+      {
+        "key": "/appConfig/appManager",
+        "label": "会员APP信息"
+      },
+      {
+        "key": "/appConfig/appDataCollection",
+        "label": "APP数据收集"
+      },
+      {
+        "key": "/appConfig/fackAppBank",
+        "label": "APP银行"
+      },
+      {
+        "key": "/appConfig/fackAppBlacklist",
+        "label": "APP黑名单管理"
+      },
+      {
+        "key": "/appConfig/fackAppLoginFailure",
+        "label": "APP登陆失败记录"
+      }
+    ]
+  },
+  {
+    "key": "member",
+    "label": "会员管理",
+    "children": [
+      {
+        "key": "/member/list",
+        "label": "会员列表"
+      },
+      {
+        "key": "/member/paymentV2",
+        "label": "会员收款列表"
+      },
+      {
+        "key": "/member/changeReocde",
+        "label": "账变记录"
+      },
+      {
+        "key": "/member/agentLevel",
+        "label": "蚂蚁层级列表"
+      },
+      {
+        "key": "/member/agentLevReo",
+        "label": "返佣记录"
+      },
+      {
+        "key": "/member/name",
+        "label": "实名认证"
+      },
+      {
+        "key": "/member/group",
+        "label": "分组管理"
+      },
+      {
+        "key": "/member/manuallog",
+        "label": "手动操作记录"
+      },
+      {
+        "key": "/member/unbindLog",
+        "label": "会员解绑记录"
+      },
+      {
+        "key": "/member/operationlog",
+        "label": "会员操作日志"
+      },
+      {
+        "key": "/member/smslog",
+        "label": "会员短信日志"
+      },
+      {
+        "key": "/member/loginlog",
+        "label": "会员登录日志"
+      },
+      {
+        "key": "/member/usdtPayment",
+        "label": "会员USDT收款列表"
+      }
+    ]
+  },
+  {
+    "key": "payment",
+    "label": "通道管理",
+    "children": [
+      {
+        "key": "/payment/manager",
+        "label": "支付通道"
+      },
+      {
+        "key": "/payment/channelManager",
+        "label": "三方通道"
+      },
+      {
+        "key": "/payment/channelChanges",
+        "label": "通道账变"
+      },
+      {
+        "key": "/payment/channelCollection",
+        "label": "通道代收"
+      }
+    ]
+  },
+  {
+    "key": "mandate",
+    "label": "委托管理",
+    "children": [
+      {
+        "key": "/mandate/matchingOrderPool",
+        "label": "挂单列表"
+      },
+      {
+        "key": "/mandate/pushAmountRecord",
+        "label": "推送金额记录"
+      },
+      {
+        "key": "/mandate/hotBuyRecord",
+        "label": "买入热度记录"
+      },
+      {
+        "key": "/mandate/topUpFailure",
+        "label": "充值失败记录"
+      },
+      {
+        "key": "/mandate/splitOrder",
+        "label": "智能拆单挂单列表"
+      },
+      {
+        "key": "/mandate/splitFailOrder",
+        "label": "智能拆单失败记录"
+      }
+    ]
+  },
+  {
+    "key": "config",
+    "label": "运营管理",
+    "children": [
+      {
+        "key": "/config/contentconfig/index",
+        "label": "内容配置"
+      },
+      {
+        "key": "/config/selectLivechat",
+        "label": "客服系统"
+      },
+      {
+        "key": "/config/tradeReward",
+        "label": "买卖奖励配置"
+      },
+      {
+        "key": "/config/exportList",
+        "label": "导出列表"
+      },
+      {
+        "key": "/config/domainManager",
+        "label": "域名管理"
+      },
+      {
+        "key": "/config/operations",
+        "label": "运营参数配置"
+      },
+      {
+        "key": "/config/taskManagement",
+        "label": "任务管理"
+      },
+      {
+        "key": "/config/switches",
+        "label": "配置开关"
+      },
+      {
+        "key": "/config/eventManager",
+        "label": "事件管理"
+      },
+      {
+        "key": "/config/setting/index",
+        "label": "平台参数配置"
+      },
+      {
+        "key": "/config/usdt/index",
+        "label": "USDT管理"
+      },
+      {
+        "key": "/task/detail",
+        "label": "任务领取记录"
+      },
+      {
+        "key": "/config/imChat",
+        "label": "IM客服"
+      },
+      {
+        "key": "/config/alertparams",
+        "label": "预警参数配置"
+      },
+      {
+        "key": "/config/telegramManage",
+        "label": "电报群管理"
+      },
+      {
+        "key": "/config/nativeConfig",
+        "label": "APP版本配置"
+      },
+      {
+        "key": "/config/autoAppNativeConfig",
+        "label": "自动交易APP版本配置"
+      },
+      {
+        "key": "/config/getRewardsRecord",
+        "label": "奖励卡领取记录"
+      },
+      {
+        "key": "/config/bankList",
+        "label": "银行字典"
+      },
+      {
+        "key": "/config/proxyPort",
+        "label": "代理IP池"
+      },
+      {
+        "key": "/config/testEditor",
+        "label": "富文本测试"
+      }
+    ]
+  },
+  {
+    "key": "emailManager",
+    "label": "推送管理",
+    "children": [
+      {
+        "key": "/emailManager/emailSenderMgmt",
+        "label": "邮箱发件管理"
+      },
+      {
+        "key": "/emailManager/pushMgmt",
+        "label": "推送方式管理"
+      },
+      {
+        "key": "/emailManager/pushTemp",
+        "label": "站内信推送"
+      },
+      {
+        "key": "/emailManager/appPushChangmt",
+        "label": "app推送渠道管理"
+      },
+      {
+        "key": "/emailManager/emailTemp",
+        "label": "邮件模板"
+      },
+      {
+        "key": "/emailManager/appPushTemp",
+        "label": "APP推送模板"
+      },
+      {
+        "key": "/emailManager/emailGroup",
+        "label": "邮件模板"
+      }
+    ]
+  },
+  {
+    "key": "merchant",
+    "label": "商户管理",
+    "children": [
+      {
+        "key": "/admin/merchantInfo/index",
+        "label": "商户列表"
+      },
+      {
+        "key": "/merchant/application",
+        "label": "下发申请"
+      },
+      {
+        "key": "/merchant/record",
+        "label": "下发记录"
+      },
+      {
+        "key": "/merchant/changes",
+        "label": "商户账变"
+      },
+      {
+        "key": "/merchant/recharge",
+        "label": "商户代收订单"
+      },
+      {
+        "key": "/merchant/withdraw",
+        "label": "商户代付订单"
+      }
+    ]
+  },
+  {
+    "key": "userlevel",
+    "label": "用户等级",
+    "children": [
+      {
+        "key": "/userlevel/levelConfig",
+        "label": "用户等级配置"
+      },
+      {
+        "key": "/userlevel/levelLog",
+        "label": "用户等级统计"
+      },
+      {
+        "key": "/userlevel/welfareConfig",
+        "label": "福利配置"
+      },
+      {
+        "key": "/userlevel/creditConfig",
+        "label": "信用分配置"
+      },
+      {
+        "key": "/userlevel/creditLog",
+        "label": "信用分记录"
+      }
+    ]
+  },
+  {
+    "key": "wind",
+    "label": "风控管理",
+    "children": [
+      {
+        "key": "/wind/memberBlacklist",
+        "label": "会员黑名单"
+      },
+      {
+        "key": "/wind/riskControlUser",
+        "label": "封控用户列表"
+      },
+      {
+        "key": "/wind/riskUpiControlLog",
+        "label": "UPI ID风控日志"
+      },
+      {
+        "key": "/wind/riskUpiUnbanLog",
+        "label": "用户解禁日志"
+      },
+      {
+        "key": "/wind/abnDisconnectLogs",
+        "label": "异常断连日志"
+      },
+      {
+        "key": "/wind/bankCardBlack",
+        "label": "银行卡黑名单"
+      },
+      {
+        "key": "/wind/autoSellEnableLog",
+        "label": "自动开启卖出日志"
+      }
+    ]
+  },
+  {
+    "key": "admin",
+    "label": "系统管理",
+    "children": [
+      {
+        "key": "/admin/white/index",
+        "label": "IP白名单"
+      },
+      {
+        "key": "/admin/sysLoginlog",
+        "label": "系统登录日志"
+      },
+      {
+        "key": "/admin/black/index",
+        "label": "交易IP黑名单"
+      },
+      {
+        "key": "/admin/log/index",
+        "label": "系统日志"
+      },
+      {
+        "key": "/admin/user/index",
+        "label": "用户管理"
+      },
+      {
+        "key": "/admin/role/index",
+        "label": "角色管理"
+      },
+      {
+        "key": "/admin/menu/index",
+        "label": "菜单管理"
+      }
+    ]
+  },
+  {
+    "key": "ticket",
+    "label": "工单列表",
+    "children": [
+      {
+        "key": "/ticket/ticketList",
+        "label": "工单列表"
+      },
+      {
+        "key": "/ticket/ticketConfig",
+        "label": "工单配置"
+      }
+    ]
+  },
+  {
+    "key": "report",
+    "label": "报表中心",
+    "children": [
+      {
+        "key": "/report/moonOf",
+        "label": "买入报表"
+      },
+      {
+        "key": "/report/moonPay",
+        "label": "卖出报表"
+      },
+      {
+        "key": "/report/merchant",
+        "label": "商户报表"
+      },
+      {
+        "key": "/report/reconciliation",
+        "label": "对账报表"
+      },
+      {
+        "key": "/report/fourReport",
+        "label": "三方报表"
+      }
+    ]
+  }
+]
