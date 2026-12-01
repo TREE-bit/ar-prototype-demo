@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>解冻兼容 App 协议</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #eef0f3;
+      color: #1f262f;
+    }
+    button, input { font-family: inherit; }
+    .top {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 20px;
+      background: #fff;
+      border-bottom: 1px solid #e4e7ec;
+    }
+    .top h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    .top p { margin: 2px 0 0; color: #7e858e; font-size: 12px; }
+    .reset {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid #d9dde3;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      height: calc(100% - 64px);
+    }
+    .side {
+      overflow: auto;
+      padding: 16px;
+      background: #fff;
+      border-right: 1px solid #e4e7ec;
+    }
+    .side h2 { margin: 0 0 10px; font-size: 13px; }
+    .cases { display: grid; gap: 8px; }
+    .case {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e4e7ec;
+      border-radius: 10px;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+    .case b { display: block; font-size: 14px; }
+    .case span { display: block; margin-top: 2px; color: #7e858e; font-size: 12px; line-height: 1.45; }
+    .case.on { border-color: #1f262f; background: #f7f8fc; }
+    .pin-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      color: #5c6570;
+      font-size: 13px;
+    }
+    .logic { margin-top: 18px; }
+    .logic ol { margin: 0; padding-left: 18px; }
+    .logic li { margin: 0 0 8px; font-size: 13px; line-height: 1.55; }
+    .logic li.now { color: #1b81e5; font-weight: 600; }
+    .facts {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f7f8fc;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .facts div { display: flex; justify-content: space-between; gap: 12px; }
+    .facts em { font-style: normal; color: #7e858e; }
+    .phone-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #9195a3;
+      min-width: 0;
+    }
+    .phone {
+      position: relative;
+      width: 390px;
+      height: min(780px, calc(100vh - 96px));
+      overflow: hidden;
+      background: #f7f8fc;
+      border-radius: 28px;
+      box-shadow: 0 18px 50px rgba(20, 24, 32, .28);
+    }
+    .nav {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      background: #fff;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .nav i { width: 22px; color: #1f262f; font-style: normal; font-weight: 400; }
+    .filters { display: flex; gap: 10px; padding: 12px 10px; }
+    .pill {
+      flex: 1;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 20px;
+      background: #fff;
+      color: #1f262f;
+      font-size: 14px;
+    }
+    .list { padding: 0 10px 24px; }
+    .card {
+      margin-bottom: 12px;
+      background: #fff;
+      border: 1px solid #ebecf0;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .card-head {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      background: #f7f8fc;
+      border-bottom: 1px solid #ebecf0;
+    }
+    .badge {
+      height: 28px;
+      padding: 0 13px;
+      border-radius: 5px;
+      background: #2cc660;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 28px;
+    }
+    .badge.freeze { background: #d9d9d9; }
+    .unfreeze {
+      margin-left: 10px;
+      border: 0;
+      background: transparent;
+      color: #1b81e5;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .unfreeze:disabled { color: #a2a7ac; cursor: default; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 12px;
+      margin-top: 10px;
+      color: #7e858e;
+      font-size: 14px;
+    }
+    .row b { color: #1f262f; font-weight: 400; }
+    .row .out { color: #fc7878; font-weight: 700; }
+    .row .in { color: #2cc660; font-weight: 700; }
+    .note {
+      margin: 10px 12px 14px;
+      color: #e61d33;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .mask {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, .45);
+    }
+    .mask.show { display: flex; }
+    .sheet {
+      width: 100%;
+      max-height: 100%;
+      overflow: auto;
+      padding: 22px 18px 18px;
+      border-radius: 12px;
+      background: #fff;
+      position: relative;
+    }
+    .sheet h3 { margin: 0 0 12px; text-align: center; font-size: 18px; }
+    .sheet p { margin: 0; color: #1f262f; font-size: 14px; line-height: 22px; }
+    .x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      color: #7e858e;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f7f8fc;
+      font-size: 14px;
+    }
+    .kv span { color: #7e858e; }
+    .kv b { font-weight: 600; word-break: break-all; text-align: right; }
+    .kv.clickable { cursor: pointer; }
+    .field {
+      width: 100%;
+      height: 44px;
+      margin-top: 12px;
+      padding: 0 12px;
+      border: 1px solid #ebecf0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .send-line {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+    .send {
+      border: 0;
+      background: transparent;
+      color: #1b81e5;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .help { margin-top: 8px; color: #7e858e; font-size: 12px; }
+    .go {
+      width: 100%;
+      height: 44px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #fac10c;
+      color: #1f262f;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sheet p.err { color: #e61d33; }
+    .go:disabled { opacity: .55; cursor: default; }
+    .err { min-height: 18px; margin: 8px 0 0; color: #e61d33; font-size: 12px; line-height: 1.45; }
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      display: none;
+      max-width: 180px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .75);
+      color: #fff;
+      font-size: 14px;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>解冻兼容 App 协议</h1>
+      <p>账变里点「点击解冻」。左边换这笔冻结的协议和连接状态，右边是会员看到的页面。</p>
+    </div>
+    <button class="reset" type="button" id="reset">恢复可解冻</button>
+  </header>
+  <div class="stage">
+    <aside class="side">
+      <h2>这笔冻结是</h2>
+      <div class="cases" id="cases"></div>
+      <label class="pin-row" id="pinRow">
+        <input type="checkbox" id="needPin" />
+        收款银行是 Slice / MoneyView，OTP 还要填 PIN
+      </label>
+      <div class="facts" id="facts"></div>
+      <div class="logic">
+        <h2>点下去会走</h2>
+        <ol id="steps"></ol>
+      </div>
+    </aside>
+    <div class="phone-wrap">
+      <div class="phone" id="phone">
+        <div class="nav"><i>‹</i><span>交易记录</span><i></i></div>
+        <div class="filters">
+          <div class="pill">全部类型 ▾</div>
+          <div class="pill">选择时间 ▾</div>
+        </div>
+        <div class="list">
+          <article class="card">
+            <div class="card-head"><span class="badge">卖出</span></div>
+            <div class="row"><span>金额</span><b class="out">₹4,000.00</b></div>
+            <div class="row"><span>时间</span><b>2026-11-11 11:05:00</b></div>
+            <div class="row"><span>订单号</span><b>SELLST07</b></div>
+            <div style="height:14px"></div>
+          </article>
+          <article class="card" id="freezeCard">
+            <div class="card-head">
+              <span class="badge freeze">冻结</span>
+              <button class="unfreeze" id="unfreeze" type="button">点击解冻</button>
+            </div>
+            <div class="row"><span>金额</span><b class="out">₹1,500.00</b></div>
+            <div class="row"><span>时间</span><b>2026-11-11 12:15:00</b></div>
+            <div class="row"><span>订单号</span><b id="orderNo">FRZ20261111001</b></div>
+            <div class="note" id="freezeNote">因卖出时 KYC 链接中断，本笔资金已暂时冻结，点击「解冻」发起复核。</div>
+          </article>
+        </div>
+
+        <div class="mask" id="smsMask">
+          <div class="sheet">
+            <button class="x" type="button" data-close="sms">×</button>
+            <h3>短信验证</h3>
+            <p id="smsTip"></p>
+            <input class="field" id="otp" inputmode="numeric" maxlength="6" placeholder="请输入验证码" />
+            <div class="send-line"><button class="send" id="send" type="button">发送</button></div>
+            <input class="field" id="pin" inputmode="numeric" maxlength="4" placeholder="请输入 PIN" hidden />
+            <p class="help">收不到验证码？联系客服</p>
+            <p class="err" id="smsErr"></p>
+            <button class="go" id="smsGo" type="button">确认链接</button>
+          </div>
+        </div>
+
+        <div class="mask" id="appMask">
+          <div class="sheet">
+            <button class="x" type="button" data-close="app">×</button>
+            <h3>登录银行 App</h3>
+            <p>这笔冻结使用 App 协议，不用填写 OTP。请打开对应银行 App，登录下面这笔冻结订单收款 UPI 所属的账户。</p>
+            <div class="kv clickable" id="copyUpi"><span>收款 UPI</span><b id="upiText"></b></div>
+            <div class="kv"><span>银行</span><b id="bankText"></b></div>
+            <div class="kv"><span>收款手机号</span><b id="phoneText"></b></div>
+            <p style="margin-top:12px">在银行 App 登录成功后，回到这里点「我已登录」。平台会按这个手机号确认登录，再拉取流水。</p>
+            <p class="err" id="appErr"></p>
+            <button class="go" id="appGo" type="button">我已登录</button>
+          </div>
+        </div>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const cases = [
+      { id: 'otp-on', name: 'OTP 已连接', desc: '老 KYC 还在线。直接拉流水，不弹短信。', protocol: 'OTP', newKycFlag: 0, linkStatus: 1, upi: 'demo@paytm', bank: 'paytm', phone: '9999999999' },
+      { id: 'otp-off', name: 'OTP 未连接', desc: '老 KYC 断了。收短信，验证码提交后再拉流水。', protocol: 'OTP', newKycFlag: 0, linkStatus: 0, upi: 'demo@paytm', bank: 'paytm', phone: '9999999999' },
+      { id: 'app-off', name: 'App 未连接', desc: '点「我已登录」后，收款 UPI 对应手机号已有 token，开始拉流水。', protocol: 'App', newKycFlag: 1, linkStatus: 0, upi: 'rahulshop@ybl', bank: 'phonepe', phone: '9876543210', stillOffline: false },
+      { id: 'app-still', name: 'App 未连接 · 登录后仍未连接', desc: '点「我已登录」后，该手机号仍没有有效 token。弹窗留着，提示再登录。', protocol: 'App', newKycFlag: 1, linkStatus: 0, upi: 'rahulshop@ybl', bank: 'phonepe', phone: '9876543210', stillOffline: true },
+      { id: 'app-on', name: 'App 已连接', desc: '假 App 已在线。不收 OTP，直接拉该 UPI 的流水。', protocol: 'App', newKycFlag: 1, linkStatus: 1, upi: 'rahulshop@ybl', bank: 'phonepe', phone: '9876543210', stillOffline: false }
+    ]
+    let current = cases[3]
+    let status = 0
+    let phase = 0
+    let confirmTimer = 0
+
+    const el = (id) => document.getElementById(id)
+
+    function stepsFor(item, pin) {
+      const head = '会员点「点击解冻」'
+      if (item.newKycFlag === 1 && item.linkStatus !== 1 && item.stillOffline) {
+        return [head, 'newKycFlag = 1，且 linkStatus ≠ 1', '弹出「登录银行 App」，展示冻结订单的收款 UPI 和对应手机号', '点「我已登录」，提交该手机号，otp 为空', '后端用这个手机号查 token，仍然没有有效登录', '冻结行保持「点击解冻」。弹窗不关，提示还未检测到登录，可以再点一次']
+      }
+      if (item.newKycFlag === 1 && item.linkStatus !== 1) {
+        return [head, 'newKycFlag = 1，且 linkStatus ≠ 1', '弹出「登录银行 App」，展示冻结订单的收款 UPI 和对应手机号', '点「我已登录」，提交该手机号，otp 为空', '后端确认这个手机号已有 token', '记录改为处理中，按该 UPI 拉流水。拉到后的校验与 OTP 相同']
+      }
+      if (item.linkStatus === 0) {
+        const pinStep = pin ? 'Slice / MoneyView 还要填 4 位 PIN' : 'Paytm 这类银行只收验证码'
+        return [head, 'newKycFlag = 0，且 linkStatus = 0', '弹出「短信验证」，验证码发到收款手机号', pinStep, '点「确认链接」，带上 otp 提交', '记录改为处理中']
+      }
+      if (item.newKycFlag === 1) {
+        return [head, 'newKycFlag = 1，且 linkStatus = 1', '假 App 已在线，不弹任何框', '直接提交解冻，otp 为空', '记录改为处理中，平台拉该账户流水']
+      }
+      return [head, 'newKycFlag = 0，且 linkStatus = 1', '老 KYC 已连接，不弹短信', '直接提交解冻，otp 为空', '记录改为处理中']
+    }
+
+    function renderCases() {
+      el('cases').innerHTML = cases.map((item) =>
+        `<button class="case${item.id === current.id ? ' on' : ''}" type="button" data-id="${item.id}"><b>${item.name}</b><span>${item.desc}</span></button>`
+      ).join('')
+      el('pinRow').style.display = current.id === 'otp-off' ? 'flex' : 'none'
+    }
+
+    function renderFacts() {
+      const link = current.linkStatus === 1 ? '已连接' : '未连接'
+      el('facts').innerHTML = [
+        ['协议', current.protocol],
+        ['newKycFlag', String(current.newKycFlag)],
+        ['连接', link],
+        ['收款 UPI', current.upi],
+        ['银行', current.bank],
+        ['手机号', current.phone]
+      ].map(([k, v]) => `<div><em>${k}</em><b>${v}</b></div>`).join('')
+      const pin = el('needPin').checked && current.id === 'otp-off'
+      const steps = stepsFor(current, pin)
+      const active = Math.min(phase, steps.length - 1)
+      el('steps').innerHTML = steps.map((text, i) => `<li class="${i === active ? 'now' : ''}">${text}</li>`).join('')
+    }
+
+    function renderPhone() {
+      const button = el('unfreeze')
+      const note = el('freezeNote')
+      if (status === 0) {
+        button.textContent = '点击解冻'
+        button.disabled = false
+        note.textContent = '因卖出时 KYC 链接中断，本笔资金已暂时冻结，点击「解冻」发起复核。'
+      } else {
+        button.textContent = '处理中...'
+        button.disabled = true
+        note.textContent = '系统正在复核中，请稍等。'
+      }
+      el('smsTip').textContent = `为了您的账户资金安全请先填写验证身份，请输入手机${current.phone}的验证码！`
+      el('upiText').textContent = current.upi
+      el('bankText').textContent = current.bank
+      el('phoneText').textContent = current.phone
+      const pin = el('needPin').checked && current.id === 'otp-off'
+      el('pin').hidden = !pin
+    }
+
+    function paint() {
+      renderCases()
+      renderFacts()
+      renderPhone()
+    }
+
+    function resetAppButton() {
+      clearTimeout(confirmTimer)
+      el('appGo').disabled = false
+      el('appGo').textContent = '我已登录'
+    }
+
+    function closeSheets() {
+      el('smsMask').classList.remove('show')
+      el('appMask').classList.remove('show')
+      el('smsErr').textContent = ''
+      el('appErr').textContent = ''
+      resetAppButton()
+    }
+
+    function toast(text) {
+      const node = el('toast')
+      node.textContent = text
+      node.classList.add('show')
+      setTimeout(() => node.classList.remove('show'), 1400)
+    }
+
+    function finish() {
+      closeSheets()
+      status = 1
+      phase = 99
+      paint()
+      toast('链接成功')
+    }
+
+    function onUnfreeze() {
+      if (status !== 0) return
+      if (current.newKycFlag === 1 && current.linkStatus !== 1) {
+        phase = 2
+        paint()
+        el('appMask').classList.add('show')
+        return
+      }
+      if (current.linkStatus === 0) {
+        phase = 2
+        el('otp').value = ''
+        el('pin').value = ''
+        el('send').textContent = '发送'
+        el('smsErr').textContent = ''
+        paint()
+        el('smsMask').classList.add('show')
+        return
+      }
+      finish()
+    }
+
+    el('cases').addEventListener('click', (event) => {
+      const button = event.target.closest('.case')
+      if (!button) return
+      current = cases.find((item) => item.id === button.dataset.id)
+      status = 0
+      phase = 0
+      closeSheets()
+      paint()
+    })
+    el('needPin').addEventListener('change', paint)
+    el('reset').addEventListener('click', () => {
+      status = 0
+      phase = 0
+      closeSheets()
+      paint()
+    })
+    el('unfreeze').addEventListener('click', onUnfreeze)
+    document.querySelectorAll('[data-close]').forEach((button) => {
+      button.addEventListener('click', closeSheets)
+    })
+    el('send').addEventListener('click', () => {
+      el('send').textContent = '58s'
+      toast('验证码已发送')
+    })
+    el('smsGo').addEventListener('click', () => {
+      const code = el('otp').value.trim()
+      const pinOn = !el('pin').hidden
+      const pin = el('pin').value.trim()
+      if (!/^\d{4,6}$/.test(code)) {
+        el('smsErr').textContent = '请输入验证码'
+        return
+      }
+      if (pinOn && !/^\d{4}$/.test(pin)) {
+        el('smsErr').textContent = '请输入 PIN'
+        return
+      }
+      finish()
+    })
+    el('appGo').addEventListener('click', () => {
+      if (!current.stillOffline) {
+        finish()
+        return
+      }
+      resetAppButton()
+      el('appErr').textContent = ''
+      el('appGo').disabled = true
+      el('appGo').textContent = '正在确认...'
+      phase = 4
+      paint()
+      confirmTimer = setTimeout(() => {
+        el('appGo').disabled = false
+        el('appGo').textContent = '我已登录'
+        el('appErr').textContent = '还未检测到登录。请打开 ' + current.bank + ' App，用手机号 ' + current.phone + ' 登录收款 UPI ' + current.upi + ' 对应的账户，然后再点「我已登录」。'
+        phase = 5
+        paint()
+      }, 700)
+    })
+    el('copyUpi').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(current.upi) } catch (e) {}
+      toast('已复制 ' + current.upi)
+    })
+    paint()
+  </script>
+</body>
+</html>
