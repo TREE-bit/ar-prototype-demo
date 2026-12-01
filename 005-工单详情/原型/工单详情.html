@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工单详情原型</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f5f5f5;
+      color: #1f1f1f;
+    }
+    button, textarea { font-family: inherit; }
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+      padding: 8px 16px 10px;
+    }
+    .bar-title { font-size: 14px; font-weight: 600; }
+    .bar-note { margin-top: 2px; color: #8c8c8c; font-size: 12px; }
+    .bar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .bar-label { color: #595959; font-size: 12px; }
+    .chip, .btn, .mini {
+      border: 1px solid #d9d9d9;
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #1f1f1f;
+    }
+    .chip { height: 28px; padding: 0 10px; font-size: 12px; }
+    .chip.on, .btn.primary { background: #1677ff; border-color: #1677ff; color: #fff; }
+    .btn { height: 32px; padding: 0 14px; font-size: 14px; }
+    .btn.danger { background: #ff4d4f; border-color: #ff4d4f; color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .shell { min-height: calc(100vh - 72px); background: #f5f7f9; }
+    .topbar {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+      padding: 0 16px;
+    }
+    .logo { font-weight: 700; font-size: 16px; color: #1677ff; letter-spacing: 0.2px; }
+    .user { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .lang {
+      height: 32px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      padding: 0 8px;
+      background: #fff;
+    }
+    .frame { display: flex; align-items: stretch; }
+    .sider {
+      width: 200px;
+      flex: none;
+      background: #fff;
+      border-right: 1px solid #f0f0f0;
+      position: sticky;
+      top: 92px;
+      height: calc(100vh - 92px);
+      overflow: auto;
+      padding: 8px 0 24px;
+    }
+    .menu-parent, .menu-item, .menu-empty {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .menu-parent {
+      height: 40px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #1f1f1f;
+    }
+    .menu-parent.open, .menu-parent:hover { color: #1677ff; }
+    .menu-parent i { color: #8c8c8c; font-style: normal; }
+    .menu-item { height: 36px; padding: 0 16px 0 32px; color: #595959; }
+    .menu-item.on { background: #e6f4ff; color: #1677ff; font-weight: 600; }
+    .menu-empty { padding: 4px 16px 8px 32px; color: #bfbfbf; font-size: 12px; cursor: default; }
+    .main { flex: 1; min-width: 0; }
+    .crumb {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      background: #f5f5f5;
+      color: #8c8c8c;
+      font-size: 12px;
+    }
+    .content { padding: 15px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #f0f0f0; }
+    .filters input {
+      height: 32px;
+      width: 160px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      padding: 0 8px;
+    }
+    .sheet-head { justify-content: space-between; }
+    .count-tag { font-weight: 500; }
+    tr[data-sample] { cursor: pointer; }
+    .stage { padding: 0; }
+    .sheet {
+      background: #fff;
+      border: 1px solid #f0f0f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .sheet-head {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-weight: 600;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid #f0f0f0; padding: 8px 10px; text-align: left; white-space: nowrap; }
+    th { background: #fafafa; color: #595959; font-weight: 500; }
+    tr.on td { background: #e6f4ff; }
+    .mask {
+      position: fixed;
+      top: var(--chrome, 120px);
+      left: 200px;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 10;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px 16px 24px;
+      overflow: auto;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+    .detail-modal {
+      width: min(1080px, 100%);
+      max-height: calc(100vh - var(--chrome, 120px) - 32px);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-hd {
+      position: relative;
+      height: 52px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .x {
+      position: absolute;
+      right: 16px;
+      top: 14px;
+      border: 0;
+      background: transparent;
+      font-size: 18px;
+      cursor: pointer;
+      color: #8c8c8c;
+    }
+    .modal-bd { padding: 16px 20px 20px; }
+    .detail-modal .modal-bd {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
+      gap: 12px;
+      margin-top: 12px;
+      min-height: 0;
+      max-height: calc(100vh - var(--chrome, 120px) - 230px);
+    }
+    .summary { background: #fafafa; border-radius: 8px; padding: 12px 14px; }
+    .summary-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .summary-name { font-size: 18px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .summary-meta { margin-top: 6px; color: #595959; font-size: 13px; }
+    .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f0f0; font-size: 12px; color: #8c8c8c; }
+    .steps b { color: #1f1f1f; font-weight: 600; margin-left: 4px; }
+    .steps .arrow { color: #d9d9d9; }
+    .steps .side { margin-left: auto; }
+    .board { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 0; align-content: start; min-height: 0; max-height: calc(100vh - var(--chrome, 120px) - 230px); overflow: auto; }
+    .card { border: 1px solid #f0f0f0; border-radius: 8px; padding: 12px 14px; min-width: 0; }
+    .card h3 { margin: 0 0 8px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+    .card h3::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: #1677ff; }
+    .card.order h3::before { background: #52c41a; }
+    .card.quiet h3::before { background: #d9d9d9; }
+    .card.evidence { grid-column: 1 / -1; }
+    .card.evidence h3::before { background: #fa8c16; }
+    .card h3 em { font-style: normal; color: #8c8c8c; font-weight: 400; }
+    .empty { margin: 4px 0 0; color: #8c8c8c; font-size: 13px; }
+    .field { display: flex; gap: 8px; padding: 5px 0; font-size: 13px; line-height: 20px; min-width: 0; }
+    .k { width: 88px; color: #8c8c8c; flex: none; }
+    .v { font-weight: 600; min-width: 0; word-break: break-all; }
+    .evidence-grid { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .evidence-grid.text-only { grid-template-columns: 1fr; }
+    .link { color: #1677ff; cursor: pointer; font-weight: 600; background: none; border: 0; padding: 0; font-size: 13px; }
+    .copy {
+      border: 0; background: transparent; color: #1677ff; cursor: pointer;
+      padding: 0 0 0 4px; font-size: 12px; vertical-align: baseline;
+    }
+    .tag {
+      display: inline-block;
+      padding: 0 7px;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 20px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .tag.green { color: #389e0d; background: #f6ffed; border-color: #b7eb8f; }
+    .tag.blue { color: #0958d9; background: #e6f4ff; border-color: #91caff; }
+    .tag.red { color: #cf1322; background: #fff1f0; border-color: #ffa39e; }
+    .tag.orange { color: #d46b08; background: #fff7e6; border-color: #ffd591; }
+    .tag.gray { color: #595959; background: #fafafa; border-color: #d9d9d9; }
+    .acts { display: flex; gap: 12px; margin-top: 10px; }
+    .mat { padding: 8px 0; border-bottom: 1px dashed #f0f0f0; font-size: 13px; }
+    .mat .mk { font-weight: 600; margin-bottom: 4px; }
+    .ops { margin-top: 4px; }
+    .ops .link, .ops .copy { margin-right: 10px; }
+    .proof {
+      width: min(280px, 100%);
+      border: 1px solid #f0f0f0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .proof-bar { background: #1f8f4e; color: #fff; text-align: center; padding: 10px 8px; font-size: 13px; }
+    .proof-body { padding: 12px 14px 14px; }
+    .proof-amt { font-size: 28px; font-weight: 700; }
+    .proof-sub { color: #8c8c8c; font-size: 12px; margin: 2px 0 10px; }
+    .proof-line { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 5px 0; border-top: 1px solid #f5f5f5; }
+    .proof-line span { color: #8c8c8c; }
+    .account-card, .file-card {
+      border: 1px solid #f0f0f0;
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: #595959;
+    }
+    .file-card b { color: #1f1f1f; }
+    .history-col {
+      border: 1px solid #f0f0f0;
+      border-radius: 8px;
+      padding: 12px 12px 8px;
+      min-height: 0;
+      max-height: calc(100vh - var(--chrome, 120px) - 230px);
+      overflow: auto;
+    }
+    .history { margin-top: 0; }
+    .pane-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+    .node { display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
+    .rail { display: flex; flex-direction: column; align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #1677ff; margin-top: 5px; }
+    .dot.green { background: #52c41a; }
+    .dot.red { background: #ff4d4f; }
+    .dot.orange { background: #fa8c16; }
+    .dot.gray { background: #bfbfbf; }
+    .line { width: 2px; flex: 1; background: #f0f0f0; }
+    .node-hd { font-size: 13px; padding-bottom: 8px; }
+    .who { color: #fa8c16; font-weight: 600; }
+    .box {
+      border: 1px solid #1677ff;
+      border-radius: 5px;
+      padding: 6px 8px;
+      margin: 4px 0 12px;
+      font-size: 12px;
+    }
+    .box p { margin: 3px 0; }
+    .reply {
+      width: min(860px, 100%);
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+    .reply-bd { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 20px 8px; }
+    .reply h4 { margin: 0 0 8px; font-size: 14px; }
+    .phrases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .phrase {
+      border: 1px solid #adc6ff;
+      background: #f0f5ff;
+      color: #1677ff;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 13px;
+    }
+    textarea:focus { outline: none; border-color: #1677ff; }
+    .count { text-align: right; color: #8c8c8c; font-size: 12px; margin-top: 4px; }
+    .count.full { color: #ff4d4f; }
+    .preview-line { margin-top: 8px; font-size: 12px; color: #595959; background: #fafafa; border-radius: 6px; padding: 8px; white-space: pre-wrap; }
+    .reply-ft { display: flex; justify-content: center; gap: 12px; padding: 8px 20px 16px; }
+    .preview-mask { z-index: 20; }
+    .preview-card { width: min(420px, 100%); }
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 78px;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      z-index: 40;
+      display: none;
+      max-width: min(560px, calc(100% - 32px));
+    }
+    @media (max-width: 900px) {
+      .board, .evidence-grid, .reply-bd, .split { grid-template-columns: 1fr; }
+      .steps .side { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="bar-title">工单详情原型 · 钱包运营后台</div>
+    <div class="bar-note">界面保持中文。切换语言只改变快捷短句。复制、跳转、下载和查看会提示落点，不离开本页。</div>
+    <div class="bar-row">
+      <span class="bar-label">工单样例</span>
+      <span id="samples"></span>
+      <span class="bar-label">后台语言</span>
+      <button class="chip" data-lang="zh">中文</button>
+      <button class="chip" data-lang="en">English</button>
+      <button class="btn" id="reset" type="button">重置本单</button>
+    </div>
+  </div>
+  <div id="app"></div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const LIMIT = 1024;
+    const ORDER_BUY = "MR2026111700000000001";
+    const ORDER_SELL = "MC2026111700000000001";
+
+    const PHRASES = {
+      "买入未到账": {
+        reject: [
+          ["付款截图不清晰，请重新上传", "The payment screenshot is unclear. Please upload it again."],
+          ["截图与订单金额或 UTR 不符，请核对后重新提交", "The screenshot does not match the order amount or UTR. Please check and submit again."],
+          ["未查询到该笔到账，请核对 UTR 后重新提交", "This payment was not found. Please check the UTR and submit again."]
+        ],
+        done: [
+          ["已核实付款，买入订单已到账", "Payment verified. The buy order has been credited."],
+          ["已按您提交的付款凭证处理完成", "Processed based on the payment proof you submitted."]
+        ]
+      },
+      "卖出未到账": {
+        reject: [
+          ["到账视频不清晰，请重新上传", "The receipt video is unclear. Please upload it again."],
+          ["视频与订单金额或 UTR 不符，请核对后重新提交", "The video does not match the order amount or UTR. Please check and submit again."],
+          ["未查询到该笔入账，请核对应收 UPI 和 UTR 后重新提交", "This credit was not found. Please check the receiving UPI and UTR, then submit again."]
+        ],
+        done: [
+          ["已核实入账，卖出订单已处理完成", "Credit verified. The sell order has been processed."],
+          ["已按您提交的到账资料处理完成", "Processed based on the receipt materials you submitted."]
+        ]
+      },
+      "账号无法登录": {
+        reject: [
+          ["问题说明不完整，请补充注册手机号和无法登录时的提示", "The description is incomplete. Please add the registered phone number and the message shown when login fails."],
+          ["提供的 UPI ID 与账号不符，请核对后重新提交", "The UPI ID does not match the account. Please check and submit again."]
+        ],
+        done: [
+          ["登录问题已处理，请重新登录", "The login issue has been handled. Please log in again."],
+          ["已按您的说明处理完成", "Processed based on your description."]
+        ]
+      },
+      "修改收款账户": {
+        reject: [
+          ["账户截图不清晰，请重新上传", "The account screenshot is unclear. Please upload it again."],
+          ["银行证明无法打开，请确认 PDF 密码后重新提交", "The bank document cannot be opened. Please check the PDF password and submit again."],
+          ["新的 UPI ID 与证明材料不符，请核对后重新提交", "The new UPI ID does not match the documents. Please check and submit again."]
+        ],
+        done: [
+          ["收款账户已修改完成", "The receiving account has been updated."],
+          ["已按您提交的材料完成收款账户修改", "The receiving account has been updated based on the documents you submitted."]
+        ]
+      },
+      "其他咨询": {
+        reject: [
+          ["问题说明不完整，请补充后重新提交", "The description is incomplete. Please add more details and submit again."]
+        ],
+        done: [
+          ["已按您的说明处理完成", "Processed based on your description."]
+        ]
+      },
+      "__default": {
+        reject: [
+          ["资料不完整或不清晰，请核对后重新提交", "The materials are incomplete or unclear. Please check and submit again."],
+          ["资料与工单不符，请核对后重新提交", "The materials do not match this ticket. Please check and submit again."]
+        ],
+        done: [
+          ["已核实，工单处理完成", "Verified. This ticket has been processed."],
+          ["已按您提交的资料处理完成", "Processed based on the materials you submitted."]
+        ]
+      }
+    };
+
+    function baseTickets() {
+      return [
+        {
+          key: "buy",
+          tab: "买入未到账",
+          name: "买入未到账",
+          type: "买入未到账",
+          no: "2611170549059328913",
+          memberId: "10086001",
+          phone: "9876543210",
+          merchant: "DemoMerchant",
+          submitTime: "2026-11-17 11:19:05",
+          process: "处理中",
+          business: "用户更新资料",
+          duration: "18分钟",
+          handler: "B2Satkon",
+          lastOpTime: "2026-11-17 11:36:40",
+          amount: "500",
+          orderNo: ORDER_BUY,
+          appeal: "申诉失败",
+          ip: "2401:4900:55b6:52d3:b284:8ab:6de4:7c71",
+          kyc: "已连接",
+          kycTime: "2026-11-17 11:19:05",
+          history: [
+            {
+              who: "会员10086001", action: "用户提交工单", time: "2026-11-17 11:19:05",
+              items: [
+                { kind: "utr", title: "UTR", value: "668750946100" },
+                { kind: "order", title: "订单号", value: ORDER_BUY },
+                { kind: "amount", title: "订单金额", value: "500" },
+                { kind: "image", title: "付款截图", value: "old-receipt", file: "pay-old.png", inline: false }
+              ]
+            },
+            { who: "B2Satkon", action: "锁定工单", time: "2026-11-17 11:21:21" },
+            {
+              who: "会员10086001", action: "用户更新资料", time: "2026-11-17 11:36:40",
+              items: [
+                { kind: "utr", title: "UTR", value: "668750946199" },
+                { kind: "order", title: "订单号", value: ORDER_BUY },
+                { kind: "amount", title: "订单金额", value: "500" },
+                { kind: "image", title: "付款截图", value: "receipt", file: "pay.png", inline: true }
+              ]
+            }
+          ]
+        },
+        {
+          key: "sell",
+          tab: "卖出未到账",
+          name: "卖出未到账",
+          type: "卖出未到账",
+          no: "2611170611284402186",
+          memberId: "10086002",
+          phone: "9123456780",
+          merchant: "DemoMerchant",
+          submitTime: "2026-11-17 09:40:12",
+          process: "处理中",
+          business: "锁定工单",
+          duration: "42分钟",
+          handler: "B2Satkon",
+          lastOpTime: "2026-11-17 10:02:18",
+          amount: "8000",
+          orderNo: ORDER_SELL,
+          appeal: "-",
+          ip: "2409:40f0:1008:a2::17",
+          kyc: "未连接",
+          kycTime: "2026-11-16 18:02:11",
+          history: [
+            { who: "会员10086002", action: "用户提交工单", time: "2026-11-17 09:40:12", items: [
+              { kind: "utr", title: "UTR", value: "518276430019" },
+              { kind: "order", title: "订单号", value: ORDER_SELL },
+              { kind: "amount", title: "订单金额", value: "8000" },
+              { kind: "video", title: "到账视频", value: "1000073358.mp4", inline: true }
+            ]},
+            { who: "B2Satkon", action: "锁定工单", time: "2026-11-17 10:02:18" }
+          ]
+        },
+        {
+          key: "login",
+          tab: "账号无法登录",
+          name: "账号无法登录",
+          type: "账号无法登录",
+          no: "2611180200448812301",
+          memberId: "10086003",
+          phone: "9000001112",
+          merchant: "DemoMerchant",
+          submitTime: "2026-11-18 08:14:22",
+          process: "处理中",
+          business: "锁定工单",
+          duration: "11分钟",
+          handler: "B2Satkon",
+          lastOpTime: "2026-11-18 08:20:01",
+          amount: "-",
+          orderNo: "-",
+          appeal: "-",
+          ip: "103.25.18.44",
+          kyc: "",
+          kycTime: "",
+          history: [
+            { who: "会员10086003", action: "用户提交工单", time: "2026-11-18 08:14:22", items: [
+              { kind: "upi", title: "UPI ID", value: "9000001112@ybl" },
+              { kind: "text", title: "问题说明", value: "提示密码错误，已连续失败 3 次。" }
+            ]},
+            { who: "B2Satkon", action: "锁定工单", time: "2026-11-18 08:20:01" }
+          ]
+        },
+        {
+          key: "account",
+          tab: "修改收款账户",
+          name: "修改收款账户",
+          type: "修改收款账户",
+          no: "2611180315902218744",
+          memberId: "10086004",
+          phone: "9811122233",
+          merchant: "DemoMerchant",
+          submitTime: "2026-11-18 15:09:33",
+          process: "复审",
+          business: "用户更新资料",
+          duration: "2小时6分钟",
+          handler: "B2Satkon",
+          lastOpTime: "2026-11-18 16:40:18",
+          amount: "-",
+          orderNo: "-",
+          appeal: "-",
+          ip: "49.36.112.20",
+          kyc: "",
+          kycTime: "",
+          history: [
+            { who: "会员10086004", action: "用户提交工单", time: "2026-11-18 15:09:33", items: [
+              { kind: "upi", title: "UPI ID", value: "9811122233-old@ptyes" },
+              { kind: "image", title: "账户截图", value: "account-old", file: "account-old.png", inline: false },
+              { kind: "pdf", title: "银行证明", value: "old-statement.pdf", password: "" }
+            ]},
+            { who: "B2Satkon", action: "锁定工单", time: "2026-11-18 15:16:02" },
+            { who: "B2Satkon", action: "驳回工单", time: "2026-11-18 15:28:10", internal: "截图模糊，PDF 打不开", external: "账户截图不清晰，请重新上传" },
+            { who: "会员10086004", action: "用户更新资料", time: "2026-11-18 16:40:18", items: [
+              { kind: "upi", title: "UPI ID", value: "9695528462@ptaxis" },
+              { kind: "image", title: "账户截图", value: "account", file: "account.png", inline: true },
+              { kind: "pdf", title: "银行证明", value: "hh.pdf", password: "Ommishra4321" }
+            ]}
+          ]
+        },
+        {
+          key: "other",
+          tab: "其他咨询",
+          name: "其他咨询",
+          type: "其他咨询",
+          no: "2611190442100988123",
+          memberId: "10086005",
+          phone: "9700011122",
+          merchant: "DemoMerchant",
+          submitTime: "2026-11-19 12:06:44",
+          process: "处理中",
+          business: "锁定工单",
+          duration: "6分钟",
+          handler: "B2Satkon",
+          lastOpTime: "2026-11-19 12:11:02",
+          amount: "-",
+          orderNo: "-",
+          appeal: "-",
+          ip: "122.168.20.9",
+          kyc: "",
+          kycTime: "",
+          history: [
+            { who: "会员10086005", action: "用户提交工单", time: "2026-11-19 12:06:44", items: [
+              { kind: "text", title: "问题说明", value: "奖励未到账，订单号记不清了。" }
+            ]},
+            { who: "B2Satkon", action: "锁定工单", time: "2026-11-19 12:11:02" }
+          ]
+        },
+        {
+          key: "unknown",
+          tab: "未列入名称",
+          name: "提现限额咨询",
+          type: "其他咨询",
+          no: "2611190511002281904",
+          memberId: "10086006",
+          phone: "9600090001",
+          merchant: "DemoMerchant",
+          submitTime: "2026-11-19 18:22:09",
+          process: "处理中",
+          business: "用户提交工单",
+          duration: "3分钟",
+          handler: "B2Satkon",
+          lastOpTime: "2026-11-19 18:22:09",
+          amount: "-",
+          orderNo: "-",
+          appeal: "-",
+          ip: "157.48.20.16",
+          kyc: "",
+          kycTime: "",
+          history: [
+            { who: "会员10086006", action: "用户提交工单", time: "2026-11-19 18:22:09", items: [
+              { kind: "text", title: "问题说明", value: "今日提现额度为什么降低了？" }
+            ]}
+          ]
+        }
+      ];
+    }
+
+    const MENUS = [
+      ["BI看板"],
+      ["订单管理"],
+      ["KYC管理"],
+      ["APP管理"],
+      ["会员管理"],
+      ["通道管理"],
+      ["委托管理"],
+      ["运营管理"],
+      ["推送管理"],
+      ["商户管理"],
+      ["用户等级"],
+      ["客服系统"],
+      ["风控管理"],
+      ["系统管理"],
+      ["工单列表", "工单列表", "工单配置"],
+      ["报表中心"]
+    ];
+    const state = {
+      key: "buy",
+      lang: "zh",
+      tickets: baseTickets(),
+      reply: null,
+      external: "",
+      internal: "",
+      preview: null,
+      menuOpen: { "工单列表": true }
+    };
+
+    const app = document.getElementById("app");
+    const toastEl = document.getElementById("toast");
+    let toastTimer = 0;
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
+    function ticket() {
+      return state.tickets.find((item) => item.key === state.key);
+    }
+    function lockTime(item) {
+      const node = [...item.history].reverse().find((row) => row.action === "锁定工单");
+      return node ? node.time : "-";
+    }
+    function latest(item) {
+      return [...item.history].reverse().find((row) => row.action === "用户提交工单" || row.action === "用户更新资料");
+    }
+    function canHandle(item) {
+      return item.process === "处理中" || item.process === "复审";
+    }
+    function orderJump(value) {
+      if (value && value.length === 21 && value.startsWith("MR")) return "buy";
+      if (value && value.length === 21 && value.startsWith("MC")) return "sell";
+      return "";
+    }
+    function tagClass(process) {
+      return { "待处理": "blue", "处理中": "green", "已驳回": "red", "复审": "orange", "处理完成": "gray" }[process] || "gray";
+    }
+    function phrasesFor(name, scene) {
+      const pack = PHRASES[name] || PHRASES.__default;
+      return pack[scene].map((pair) => pair[state.lang === "en" ? 1 : 0]);
+    }
+    function toast(text) {
+      toastEl.textContent = text;
+      toastEl.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2200);
+    }
+    function copyText(value) {
+      if (!value || value === "-") return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).catch(() => {});
+      }
+      toast("复制成功");
+    }
+    function copyButton(value) {
+      if (!value || value === "-") return "";
+      return `<button class="copy" data-copy="${esc(value)}" type="button">复制</button>`;
+    }
+    function receipt(utr, amount) {
+      return `<div class="proof"><div class="proof-bar">Payment successful</div><div class="proof-body"><div class="proof-amt">₹${esc(amount)}</div><div class="proof-sub">17 Nov 2026, 11:12 AM</div><div class="proof-line"><span>Paid to</span><b>Keshav Kumar</b></div><div class="proof-line"><span>UPI transaction ID</span><b>${esc(utr)}</b></div><div class="proof-sub">会员上传的付款截图</div></div></div>`;
+    }
+    function accountShot(upi) {
+      return `<div class="account-card"><b>账户截图</b><div style="margin-top:6px">UPI ID ${esc(upi)}</div><div>Name Keshav Kumar</div><div class="proof-sub" style="margin-top:6px">会员上传的图片，仅后台可见</div></div>`;
+    }
+    function materialBody(item, inHistory) {
+      const value = item.value || "-";
+      if (item.kind === "image") {
+        const inline = item.inline && !inHistory;
+        const pic = item.value === "account" || item.value === "account-old" ? accountShot("9695528462@ptaxis") : receipt(item.kind && "668750946199", "500");
+        return `${inline ? pic : ""}<div class="ops"><button class="link" data-preview="${esc(item.value)}" type="button">点击查看</button><button class="copy" data-download="${esc(item.file)}" type="button">点击下载</button></div>`;
+      }
+      if (item.kind === "video") {
+        return `<div>${esc(value)} ${copyButton(value)}</div><div class="ops"><button class="link" data-preview="video" type="button">点击查看</button><button class="copy" data-download="${esc(value)}" type="button">点击下载</button></div>`;
+      }
+      if (item.kind === "pdf") {
+        const password = item.password && item.password !== "null" ? `<div>PDF密码：${esc(item.password)} ${copyButton(item.password)}</div>` : "";
+        return `<div>${esc(value)} ${copyButton(value)}</div>${password}<div class="ops"><button class="link" data-preview="pdf" type="button">点击查看</button><button class="copy" data-download="${esc(value)}" type="button">点击下载</button></div>`;
+      }
+      if (item.kind === "utr") {
+        return `<button class="link" data-jump="utr" data-value="${esc(value)}" type="button">${esc(value)}</button>${copyButton(value)}`;
+      }
+      if (item.kind === "order") {
+        const jump = orderJump(value);
+        const text = jump ? `<button class="link" data-jump="${jump}" data-value="${esc(value)}" type="button">${esc(value)}</button>` : esc(value);
+        return `${text}${copyButton(value)}`;
+      }
+      if (item.kind === "upi" || item.kind === "amount" || item.kind === "text") {
+        return `${esc(value)}${item.kind === "text" ? "" : copyButton(value)}`;
+      }
+      return esc(value);
+    }
+    function row(label, value) {
+      return `<div class="field"><span class="k">${label}</span><span class="v">${value}</span></div>`;
+    }
+    function hasOrder(item) {
+      return Boolean(item.orderNo && item.orderNo !== "-");
+    }
+    function summary(item, actions) {
+      const type = item.type !== item.name ? `<span class="tag blue">${esc(item.type)}</span>` : "";
+      return `<div class="summary"><div class="summary-top"><div><div class="summary-name">${esc(item.name)} ${type}<span class="tag ${tagClass(item.process)}">${esc(item.process)}</span></div><div class="summary-meta">工单号 ${esc(item.no)}${copyButton(item.no)}<span style="margin-left:16px">业务状态 ${esc(item.business)}</span></div></div>${actions}</div><div class="steps"><span>提交<b>${esc(item.submitTime)}</b></span><span class="arrow">→</span><span>锁定<b>${esc(lockTime(item))}</b></span><span class="arrow">→</span><span>最后操作<b>${esc(item.lastOpTime)}</b></span><span class="side">耗时<b>${esc(item.duration)}</b></span><span>最后操作人<b>${esc(item.handler)}</b></span></div></div>`;
+    }
+    function memberCard(item) {
+      return `<section class="card"><h3>会员</h3>${row("会员 ID", `<button class="link" data-jump="member" data-value="${esc(item.memberId)}" type="button">${esc(item.memberId)}</button>${copyButton(item.memberId)}`)}${row("注册手机号", esc(item.phone))}${row("商户名称", esc(item.merchant))}${row("提交 IP", `${esc(item.ip)}${copyButton(item.ip)}`)}</section>`;
+    }
+    function orderCard(item) {
+      if (!hasOrder(item)) {
+        return `<section class="card order quiet"><h3>关联订单</h3><p class="empty">这张工单没有关联订单</p></section>`;
+      }
+      const order = orderJump(item.orderNo)
+        ? `<button class="link" data-jump="${orderJump(item.orderNo)}" data-value="${esc(item.orderNo)}" type="button">${esc(item.orderNo)}</button>`
+        : esc(item.orderNo);
+      const kyc = item.kyc ? `<button class="link" data-jump="kyc" type="button">${esc(item.kyc)}</button>` : "-";
+      const kycTime = item.kycTime ? ` ${esc(item.kycTime)}` : "";
+      return `<section class="card order"><h3>关联订单</h3>${row("订单号", `${order}${copyButton(item.orderNo)}`)}${row("订单金额", `${esc(item.amount)}${copyButton(item.amount)}`)}${row("KYC 连接", `${kyc}${kycTime}`)}${row("申诉历史", esc(item.appeal))}</section>`;
+    }
+    function materials(item) {
+      const node = latest(item);
+      if (!node || !node.items || !node.items.length) {
+        return `<section class="card evidence"><h3>最新资料</h3><p class="empty">暂无提交资料</p></section>`;
+      }
+      const mediaKinds = ["image", "video", "pdf"];
+      const texts = node.items.filter((row) => !mediaKinds.includes(row.kind));
+      const media = node.items.filter((row) => mediaKinds.includes(row.kind));
+      const textHtml = texts.map((row) => `<div class="mat"><div class="mk">${esc(row.title)}</div><div>${materialBody(row, false)}</div></div>`).join("") || `<p class="empty">这次没有填写文本资料</p>`;
+      const mediaHtml = media.map((row) => `<div class="mat"><div class="mk">${esc(row.title)}</div><div>${materialBody(row, false)}</div></div>`).join("");
+      return `<section class="card evidence"><h3>最新资料 <em>${esc(node.action)} · ${esc(node.time)}</em></h3><div class="evidence-grid${media.length ? "" : " text-only"}"><div>${textHtml}</div>${media.length ? `<div>${mediaHtml}</div>` : ""}</div></section>`;
+    }
+    function history(item) {
+      return item.history.map((node, index) => {
+        const last = index === item.history.length - 1;
+        let body = "";
+        if (node.items) {
+          body = `<div class="box">${node.items.map((row) => `<p>${esc(row.title)}：${materialBody({ ...row, inline: false }, true)}</p>`).join("")}</div>`;
+        }
+        if (node.external || node.internal) {
+          const internalLabel = node.action === "驳回工单" ? "驳回原因（内部）" : "处理备注（内部）";
+          body = `<div class="box"><p><b>${internalLabel}：</b>${esc(node.internal || "-")}</p><p><b>回复用户：</b>${esc(node.external || "-")}</p></div>`;
+        }
+        const tone = node.action === "驳回工单" ? "red" : node.action === "处理完成" ? "gray" : node.action === "锁定工单" ? "green" : node.action === "用户更新资料" ? "orange" : "";
+        return `<div class="node"><div class="rail"><i class="dot ${tone}"></i>${last ? "" : `<i class="line"></i>`}</div><div><div class="node-hd"><span class="who">${esc(node.who)}</span> ${esc(node.action)}：${esc(node.time)}</div>${body}</div></div>`;
+      }).join("");
+    }
+    function renderList() {
+      return state.tickets.map((item) => `<tr class="${item.key === state.key ? "on" : ""}" data-sample="${item.key}"><td>${esc(item.no)}</td><td>${esc(item.name)}</td><td>${esc(item.memberId)}</td><td><span class="tag ${tagClass(item.process)}">${esc(item.process)}</span></td><td>${esc(item.business)}</td><td>查看详情</td></tr>`).join("");
+    }
+    function sider() {
+      return MENUS.map((group) => {
+        const name = group[0];
+        const children = group.slice(1);
+        const open = Boolean(state.menuOpen[name]);
+        const items = children.map((child) => {
+          const active = child === "工单列表";
+          return `<button class="menu-item${active ? " on" : ""}" data-menu="${esc(child)}" type="button">${esc(child)}</button>`;
+        }).join("");
+        const body = open ? `<div class="menu-children">${items || `<div class="menu-empty">沿用现有后台</div>`}</div>` : "";
+        return `<div class="menu-group"><button class="menu-parent${open ? " open" : ""}" data-menu-group="${esc(name)}" type="button"><span>${esc(name)}</span><i>${open ? "⌃" : "›"}</i></button>${body}</div>`;
+      }).join("");
+    }
+    function renderReply() {
+      if (!state.reply) return "";
+      const item = ticket();
+      const scene = state.reply === "reject" ? "reject" : "done";
+      const title = state.reply === "reject" ? "驳回工单" : "处理完成";
+      const chips = phrasesFor(item.name, scene).map((text) => `<button class="phrase" data-phrase="${esc(text)}" type="button">${esc(text)}</button>`).join("");
+      const externalCount = state.external.length;
+      const internalCount = state.internal.length;
+      return `<div class="mask" style="z-index:16"><div class="reply"><div class="modal-hd">${title}<button class="x" data-close-reply type="button">×</button></div><div class="reply-bd"><div><h4>用户备注区域（对外）</h4><div class="phrases">${chips}</div><textarea data-field="external" maxlength="${LIMIT}">${esc(state.external)}</textarea><div class="count ${externalCount >= LIMIT ? "full" : ""}">${externalCount} / ${LIMIT}</div><div class="preview-line">会员将看到：${esc(state.external) || "-"}</div></div><div><h4>内部备注区域（仅后台可见）</h4><textarea data-field="internal" maxlength="${LIMIT}">${esc(state.internal)}</textarea><div class="count ${internalCount >= LIMIT ? "full" : ""}">${internalCount} / ${LIMIT}</div></div></div><div class="reply-ft"><button class="btn" data-close-reply type="button">取消</button><button class="btn ${state.reply === "reject" ? "danger" : "primary"}" data-submit-reply type="button">${state.reply === "reject" ? "确认驳回" : "确认完成"}</button></div></div></div>`;
+    }
+    function renderPreview() {
+      if (!state.preview) return "";
+      const item = ticket();
+      let body = "";
+      if (state.preview === "video") body = `<div class="file-card"><b>到账视频</b><div style="margin-top:8px">1000073358.mp4</div><div class="proof-sub">原型不播放视频。关闭后仍回到工单详情。</div></div>`;
+      else if (state.preview === "pdf") body = `<div class="file-card"><b>银行证明</b><div style="margin-top:8px">hh.pdf</div><div>PDF密码：Ommishra4321</div></div>`;
+      else if (String(state.preview).includes("account")) body = accountShot("9695528462@ptaxis");
+      else body = receipt("668750946199", item.amount === "-" ? "500" : item.amount);
+      return `<div class="mask preview-mask"><div class="modal preview-card"><div class="modal-hd">查看附件<button class="x" data-close-preview type="button">×</button></div><div class="modal-bd">${body}</div></div></div>`;
+    }
+    function render() {
+      const item = ticket();
+      document.querySelectorAll("[data-lang]").forEach((button) => button.classList.toggle("on", button.dataset.lang === state.lang));
+      document.getElementById("samples").innerHTML = state.tickets.map((row) => `<button class="chip ${row.key === state.key ? "on" : ""}" data-sample="${row.key}" type="button">${esc(row.tab)}</button>`).join("");
+      const actions = canHandle(item) ? `<div class="acts"><button class="btn danger" data-open-reply="reject" type="button">驳回</button><button class="btn primary" data-open-reply="done" type="button">处理完成</button></div>` : `<div class="empty">当前状态不能驳回或完成</div>`;
+      const handling = state.tickets.filter((row) => row.process === "处理中").length;
+      app.innerHTML = `<div class="shell"><header class="topbar"><div class="logo">AR Wallet</div><div class="user"><select class="lang" id="langSelect"><option value="zh"${state.lang === "zh" ? " selected" : ""}>中文</option><option value="en"${state.lang === "en" ? " selected" : ""}>English</option></select><span>admin</span><button class="btn" data-logout type="button">退出</button></div></header><div class="frame"><aside class="sider">${sider()}</aside><div class="main"><div class="crumb">工单列表 / 工单列表</div><div class="content"><div class="sheet"><div class="sheet-head"><span>工单列表</span><span class="tag green count-tag">处理中：${handling}</span></div><div class="filters"><input placeholder="请输入工单号" /><input placeholder="请输入会员ID" /><input placeholder="请输入工单名称" /><button class="btn primary" data-search type="button">搜索</button><button class="btn" data-search type="button">重置</button></div><table><thead><tr><th>工单号</th><th>工单名称</th><th>会员 ID</th><th>工单状态</th><th>业务状态</th><th>操作</th></tr></thead><tbody>${renderList()}</tbody></table></div></div></div></div></div><div class="mask"><div class="modal detail-modal"><div class="modal-hd">工单详情<button class="x" data-close-detail type="button">×</button></div><div class="modal-bd">${summary(item, actions)}<div class="split"><div class="board">${memberCard(item)}${orderCard(item)}${materials(item)}</div><aside class="history-col"><div class="pane-title">处理历史</div><div class="history">${history(item)}</div></aside></div></div></div></div>${renderReply()}${renderPreview()}`;
+      const bar = document.querySelector(".bar");
+      const chrome = (bar ? bar.offsetHeight : 0) + 50;
+      document.documentElement.style.setProperty("--chrome", chrome + "px");
+      const nav = document.querySelector(".sider");
+      if (nav) {
+        nav.style.top = chrome + "px";
+        nav.style.height = "calc(100vh - " + chrome + "px)";
+      }
+    }
+    function submitReply() {
+      if (!state.external.trim()) return toast("请输入用户备注");
+      if (!state.internal.trim()) return toast("请输入内部备注");
+      const item = ticket();
+      const reject = state.reply === "reject";
+      item.history.push({
+        who: "B2Satkon",
+        action: reject ? "驳回工单" : "处理完成",
+        time: "2026-12-01 10:48:00",
+        internal: state.internal.trim(),
+        external: state.external.trim()
+      });
+      item.process = reject ? "已驳回" : "处理完成";
+      item.business = reject ? "驳回工单" : "处理完成";
+      item.handler = "B2Satkon";
+      item.lastOpTime = "2026-12-01 10:48:00";
+      state.reply = null;
+      state.external = "";
+      state.internal = "";
+      render();
+      toast(reject ? "已驳回" : "已处理完成");
+    }
+
+    document.body.addEventListener("change", (event) => {
+      if (event.target.id !== "langSelect") return;
+      state.lang = event.target.value;
+      render();
+      toast(state.lang === "en" ? "后台语言已切到英文，短句改为英文" : "后台语言已切到中文，短句改为中文");
+    });
+    document.body.addEventListener("click", (event) => {
+      const group = event.target.closest("[data-menu-group]");
+      if (group) {
+        const name = group.dataset.menuGroup;
+        state.menuOpen[name] = !state.menuOpen[name];
+        render();
+        return;
+      }
+      const menu = event.target.closest("[data-menu]");
+      if (menu) {
+        if (menu.dataset.menu !== "工单列表") toast("沿用现有后台，本次只做工单详情");
+        return;
+      }
+      if (event.target.closest("[data-logout]")) return toast("原型不退出登录");
+      if (event.target.closest("[data-search]")) return toast("列表筛选沿用现有工单列表，本次不改");
+      const sample = event.target.closest("[data-sample]");
+      if (sample) {
+        state.key = sample.dataset.sample;
+        state.reply = null;
+        state.preview = null;
+        state.external = "";
+        state.internal = "";
+        render();
+        return;
+      }
+      const lang = event.target.closest("[data-lang]");
+      if (lang) {
+        state.lang = lang.dataset.lang;
+        render();
+        toast(state.lang === "en" ? "后台语言已切到英文，短句改为英文" : "后台语言已切到中文，短句改为中文");
+        return;
+      }
+      if (event.target.closest("#reset")) {
+        const fresh = baseTickets().find((item) => item.key === state.key);
+        const index = state.tickets.findIndex((item) => item.key === state.key);
+        state.tickets[index] = fresh;
+        state.reply = null;
+        state.preview = null;
+        state.external = "";
+        state.internal = "";
+        render();
+        toast("已恢复这张工单的初始内容");
+        return;
+      }
+      const copy = event.target.closest("[data-copy]");
+      if (copy) return copyText(copy.dataset.copy);
+      const download = event.target.closest("[data-download]");
+      if (download) return toast("开始下载 " + download.dataset.download);
+      const jump = event.target.closest("[data-jump]");
+      if (jump) {
+        const value = jump.dataset.value || "";
+        const text = {
+          member: "将打开会员列表，查询会员 ID " + value + "，并打开会员详情",
+          buy: "将打开撮合，带上买入单号 " + value,
+          sell: "将打开撮合，带上卖出单号 " + value,
+          utr: "将打开撮合，UTR 查询条件为 " + value,
+          kyc: "将打开该订单已有的 KYC 连接日志"
+        }[jump.dataset.jump];
+        return toast(text);
+      }
+      const preview = event.target.closest("[data-preview]");
+      if (preview) {
+        state.preview = preview.dataset.preview;
+        render();
+        return;
+      }
+      if (event.target.closest("[data-close-preview]")) {
+        state.preview = null;
+        render();
+        return;
+      }
+      const open = event.target.closest("[data-open-reply]");
+      if (open) {
+        state.reply = open.dataset.openReply;
+        state.external = "";
+        state.internal = "";
+        render();
+        return;
+      }
+      const phrase = event.target.closest("[data-phrase]");
+      if (phrase) {
+        state.external = state.external ? state.external + "\n" + phrase.dataset.phrase : phrase.dataset.phrase;
+        if (state.external.length > LIMIT) state.external = state.external.slice(0, LIMIT);
+        render();
+        return;
+      }
+      if (event.target.closest("[data-close-reply]") || event.target.closest("[data-close-detail]")) {
+        state.reply = null;
+        state.preview = null;
+        if (event.target.closest("[data-close-detail]")) toast("正式环境会关闭详情。原型保持打开，方便继续看。");
+        render();
+        return;
+      }
+      if (event.target.closest("[data-submit-reply]")) submitReply();
+    });
+    document.body.addEventListener("input", (event) => {
+      const field = event.target.dataset.field;
+      if (!field) return;
+      const value = event.target.value.slice(0, LIMIT);
+      if (field === "external") state.external = value;
+      if (field === "internal") state.internal = value;
+      event.target.value = value;
+      const count = event.target.parentElement.querySelector(".count");
+      count.textContent = value.length + " / " + LIMIT;
+      count.classList.toggle("full", value.length >= LIMIT);
+      const preview = event.target.parentElement.querySelector(".preview-line");
+      if (preview) preview.textContent = "会员将看到：" + (value || "-");
+    });
+
+    render();
+  </script>
+</body>
+</html>
