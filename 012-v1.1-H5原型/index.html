@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- src-only：这里是源码，双击时自动转到打包好的 dist；打包时会去掉这一段 -->
+    <script>if (location.protocol === 'file:') location.replace('dist/review.html')</script>
+    <!-- /src-only -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>AR Wallet v1.1 原型</title>
+    <!-- 在电脑上直接打开（地址不带参数）→ 默认进评审页（文档 + 手机框）；手机打开、评审页里内嵌、「新窗口打开原型」都不跳 -->
+    <script>if (window.top === window && !location.search && window.innerWidth >= 900) location.replace('review.html')</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'" />
+    <script>
+      // 同线上 index.html：首绘前同步设根字号。设计稿宽 390；桌面端（≥500）固定 390 宽。
+      (function () {
+        var DESIGN_WIDTH = 390, BREAK = 500, el = document.documentElement
+        function set() { var w = el.clientWidth || window.innerWidth || DESIGN_WIDTH; if (w >= BREAK || w > DESIGN_WIDTH * 1.2) w = Math.min(w, DESIGN_WIDTH); el.style.fontSize = w / 10 + 'px' }
+        set(); window.addEventListener('resize', set)
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="phone-layer"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

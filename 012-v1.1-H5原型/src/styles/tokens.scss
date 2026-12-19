@@ -1,0 +1,27 @@
+// 由 Claude-Design-System/09-规范v1.1-高贵黄金/design-tokens-v1.1.json 转写（v11 高贵黄金）
+:root {
+  --bg-canvas: #F8F7F3; --bg-surface: #FFFFFF; --bg-subtle: #F3F1EB; --bg-hero: #1F262F;
+  --bg-hero-raised: #2C3440; --bg-overlay: rgba(31, 38, 47, .5);
+  --border: #EAE7DF;
+  --text-primary: #1F262F; --text-secondary: #6B727C; --text-tertiary: #9EA4AC;
+  --text-on-color: #FFFFFF; --text-on-hero-2: #A9B0BA;
+  --brand: #FFC40B; --brand-pressed: #F5BA00; --brand-text: #A87A00; --brand-tint: #FFF8E1; --brand-tint-strong: #FFF1C2;
+  --brand-text-strong: #8C6100; --brand-text-deep: #603A03; --brand-accent-warm: #C97800;
+  --sell: #17A05A; --sell-tint: #E3F5EA;
+  --pending: #B46A00; --pending-tint: #FFF0D2;
+  --info: #2F78E8; --info-tint: #E8F0FD;
+  --danger: #E5484D; --danger-tint: #FDECEC;
+  --success: #17A05A; --success-tint: #E3F5EA;
+  --reward: #E8611A; --reward-tint: #FFEEE3;
+  --acc-bg-start: #FFF6D8; --acc-bg-end: #F7DC86; --acc-border: #E2AE12;
+  --lv0: #7A4E00; --lv1: #8E3A1C; --lv2-3: #244E86; --lv4-5: #7E4A0C; --lv6-7: #0B6763; --lv8-10: #4F2FA0;
+  --shadow-card: 0 4px 16px rgba(31, 38, 47, .06);
+  --shadow-primary: 0 6px 14px rgba(255, 196, 11, .35);
+  --shadow-float: 0 8px 24px rgba(31, 38, 47, .18);
+  --font-zh: 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-num: 'Roboto', var(--font-zh);
+}
+html[lang='hi'] {
+  --font-zh: 'Noto Sans Devanagari', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --font-num: 'Roboto', 'Noto Sans Devanagari', sans-serif;
+}
