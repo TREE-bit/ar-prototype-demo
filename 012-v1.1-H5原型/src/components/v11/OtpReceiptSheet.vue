@@ -1,5 +1,5 @@
 <!-- 005 ④g-1b OTP 确认到账（12-16 新做，K1-253 / K1-254）：UPI 栏目下单时没选过付款账户 → 让用户自己选银行 + 填手机号 + 验证码，
-     MoneyView / Slice 多填 4 位。不先进「选付款平台」。000000 / 888888 / 999999 演示错误 / 过期 / 没连上 -->
+     MoneyView / Slice 多填 4 位。不先进「选付款平台」。000000 / 888888 / 999999 演示错误 / 过期 / 没连上；没连上不挡订单，由外面 Toast（12-23） -->
 <template>
   <BottomSheet :show="show" handle :closable="false" :mask-close="false" pad="10px 16px 28px" :gap="16" @close="$emit('close')">
     <div class="row" style="align-items:flex-start;flex:none">
@@ -36,7 +36,7 @@ import { t } from '@/proto/i18n'
 import { otpFail, type OtpFail } from '@/proto/otpErr'
 import { toast } from '@/proto/store'
 const props = withDefaults(defineProps<{ show: boolean; filled?: boolean }>(), { filled: false })
-const emit = defineEmits(['close', 'done'])
+const emit = defineEmits(['close', 'done', 'nolink'])
 const bank = ref(''); const phone = ref(''); const code = ref(''); const pass = ref(''); const sent = ref(false); const left = ref(0); const err = ref<OtpFail | null>(null)
 const fp = (v: string) => { const d = v.replace(/\D/g, '').slice(0, 10); return d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d }
 const phoneOk = computed(() => phone.value.replace(/\D/g, '').length === 10)
@@ -44,7 +44,7 @@ const needPass = computed(() => ['moneyview', 'slice'].includes(bank.value))
 const pick = (id: string) => { bank.value = id; code.value = ''; pass.value = ''; sent.value = false; left.value = 0 }
 const send = () => { if (!bank.value || !phoneOk.value || left.value) return; sent.value = true; left.value = 60; code.value = ''; toast(t('验证码已发送')) }
 const ok = computed(() => sent.value && code.value.length === 6 && (!needPass.value || pass.value.length === 4))
-const submit = () => { if (!ok.value) return; err.value = otpFail(code.value); if (err.value) { if (err.value.resend) left.value = 0; return } emit('done') }
+const submit = () => { if (!ok.value) return; if (code.value === '999999') return emit('nolink'); err.value = otpFail(code.value); if (err.value) { if (err.value.resend) left.value = 0; return } emit('done') }
 const timer = window.setInterval(() => { if (left.value > 0) left.value-- }, 1000)
 onUnmounted(() => clearInterval(timer))
 watch(() => props.show, (v) => {

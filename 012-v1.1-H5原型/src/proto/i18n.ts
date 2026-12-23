@@ -8,7 +8,9 @@ import { proto } from './store'
 const DICT: Record<string, Record<string, string>> = { en: { ...extra.en, ...en }, hi: { ...extra.hi, ...hi } }
 export function t(key: string, ...args: (string | number)[]): string {
   const lang = proto.lang
-  let s = lang === 'zh' ? key : (DICT[lang][key] ?? key)
+  // key 里「##」后面是用途（同一句中文要两种译法时拆 key），不显示出来
+  const base = key.split('##')[0]
+  let s = lang === 'zh' ? base : (DICT[lang][key] ?? DICT[lang][base] ?? base)
   if (lang !== 'zh' && s === '—' && key !== '—') return '' // 文案表里「—」= 该语言不需要这个词（如量词「个」「张」）
   // 参数按中文原文里占位符出现的顺序给；译文语序不同时，按占位符名字对号入座（同名的按先后）
   const RX = /\{(n|upi|phone|id|name|code|hint|platform|app|addr)\}/g

@@ -58,7 +58,7 @@
           <div class="row t12">
             <span v-if="sent && left > 0" class="c3">{{ t('重新发送（{n}s）', left) }}</span>
             <button v-else class="t12m cbt" @click="send">{{ sent ? t('重新发送') : t('发送验证码') }}</button>
-            <span class="grow" /><span class="row" style="gap:4px"><span class="c2">{{ t('收不到验证码？') }}</span><button class="t12m cbt" @click="$router.push('/helpCenter')">{{ t('联系客服') }}</button></span>
+            <span class="grow" /><span class="row" style="gap:4px"><span class="c2">{{ t('收不到验证码？') }}</span><button class="t12m cbt" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}</button></span>
           </div>
           <!-- 12-12（K 复核 D08）：MoneyView / Slice 添加时多一项 4 位 Passcode / PIN（同 021 ⑮-21，跟线上 KycLink） -->
           <template v-if="needPass">
@@ -217,7 +217,7 @@ const phErr = ref('')
 const appCode = ref('')
 const appCodeOk = computed(() => appCode.value.length === 6 && appCode.value !== '000000')
 const toActivate = () => { const p = fmtPhone(phone.value); if (!p || !appCodeOk.value) return; if (p.includes('00000')) { phErr.value = PE.used; return } sheet.value = 'appGo' } // 原型：00000 演示已被使用
-const dlInit = ({ downloadFail: 'fail', downloadBad: 'bad' } as const)[s] || 'ask'
+const dlInit = ({ downloadFail: 'fail', downloadBad: 'bad', downloadPerm: 'perm' } as const)[s] || 'ask'
 
 // APP：钱包 APP（12-17）下载安装 → 登录，不填手机号、没有短信；H5（12-18 改回同线上）：填手机号 + 会员注册手机号验证码 → 安装并登录 → 用号码查登录了没有
 const phone = ref('+91 98765 43210')
@@ -283,6 +283,7 @@ const INIT: Record<string, () => void> = {
   download: () => { proto.end = 'app'; sheet.value = 'dl' },
   downloadFail: () => INIT.download(),
   downloadBad: () => INIT.download(),
+  downloadPerm: () => INIT.download(),
   addApp: () => { proto.end = 'app'; sheet.value = 'appAdd' },
   addAppNo: () => INIT.addApp(),
   addAppUsed: () => INIT.addApp(),
@@ -302,7 +303,7 @@ INIT[s]?.()
 <style scoped>
 .page { min-height: 100vh; display: flex; flex-direction: column; }
 .content { padding: 8px 16px 24px; gap: 16px; flex: 1; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .tile { height: 92px; padding: 12px; border-radius: 16px; justify-content: space-between; align-items: flex-start; position: relative; text-align: left; }
 .tile.on { box-shadow: inset 0 0 0 3px var(--brand); }
 .sp { height: 18px; padding: 2px 6px; gap: 2px; border-radius: 999px; background: rgba(255, 255, 255, .24); color: #fff; display: inline-flex; align-items: center; }

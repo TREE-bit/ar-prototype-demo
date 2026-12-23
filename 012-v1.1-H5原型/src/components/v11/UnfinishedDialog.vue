@@ -9,7 +9,7 @@
       <div v-for="o in LIST" :key="o.id" class="lm col">
         <div class="row" style="gap:6px"><span class="n17">₹ {{ o.amt }}</span><VTag :tone="o.pay ? 'pending' : 'info'">{{ o.pay ? t('待支付') : t('确认中') }}</VTag><span class="grow" />
           <span class="t12m nowrap" :class="o.pay ? 'cdanger' : 'c2'">{{ o.pay ? t('剩余 {n}', o.left) : t('自动确认中') }}</span></div>
-        <div class="row" style="gap:8px"><span class="t12 c3 grow ellipsis">{{ t(`${o.w} · ${o.ch} · {n} 下单`, o.at) }}</span>
+        <div class="row" style="gap:8px"><span class="t12 c3 grow ellipsis">{{ t(`${o.ch} · {n} 下单`, o.at) }}</span>
           <VButton v-if="!o.pay" variant="secondary" size="S" @click="go(o)">{{ t('查看') }}</VButton></div>
         <!-- 12-16（K1-017 / K1-169）：待支付的能在这里取消；取消后留在当前页 -->
         <div v-if="o.pay" class="row" style="gap:8px"><VButton variant="secondary" size="S" class="grow" @click="cancelFor = o">{{ t('取消') }}</VButton><VButton size="S" class="grow" @click="go(o)">{{ t('去支付') }}</VButton></div>

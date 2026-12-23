@@ -255,7 +255,7 @@ const s = (route.query.s as string) || 'app'
 const qy = route.query as Record<string, string>
 const apps = reactive<AppAcc[]>(s === 'empty' ? [] : APP_ACCS.map((a) => ({ ...a })))
 const otps = reactive<OtpAcc[]>(s === 'empty' ? [] : OTP_ACCS.map((o) => ({ ...o })))
-const APP_STATES = ['app', 'appIphone', 'change', 'changeBusy', 'changeUsed', 'changeSame', 'offExpired', 'autoGrant', 'autoGrantNo', 'autoPin', 'autoSms', 'addOkApp', 'reApp', 'reAppNo', 'reAppFail', 'reAppWeb', 'reAppInstall', 'pickApp', 'empty']
+const APP_STATES = ['app', 'appIphone', 'change', 'changeBusy', 'changeUsed', 'changeSame', 'offExpired', 'autoGrant', 'autoGrantNo', 'autoPin', 'autoSms', 'addOkApp', 'reApp', 'reAppSelf', 'reAppNo', 'reAppFail', 'reAppWeb', 'reAppInstall', 'pickApp', 'empty']
 const tab = ref<'APP' | 'OTP'>(APP_STATES.includes(s) || qy.pend ? 'APP' : 'OTP')
 
 // 从添加页回来：新账户排最前「刚刚添加」
@@ -390,6 +390,7 @@ const INIT: Record<string, () => void> = {
   reOtpSendFail: () => INIT.reOtp(),
   reOtpVerFail: () => INIT.reOtp(),
   reApp: () => { ca.value = apps.find((x) => x.state === 'lost'); sheet.value = 'reApp' },
+  reAppSelf: () => { ca.value = { bank: 'paytmbiz', name: 'Paytm Business', phone: '+91 98****3210', used: { k: 'date', d: '12-06', v: '19:25', ts: 6 }, state: 'lost' }; sheet.value = 'reApp' },
   reAppNo: () => { ca.value = apps.find((x) => x.state === 'lost'); sheet.value = 'reApp' },
   reAppFail: () => { ca.value = apps.find((x) => x.state === 'lost'); sheet.value = 'reApp' },
   reAppWeb: () => { ca.value = apps.find((x) => x.state === 'lost'); sheet.value = 'reApp' },

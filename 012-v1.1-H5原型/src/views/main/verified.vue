@@ -102,7 +102,7 @@
           <span class="t14m">{{ t('为什么用 APP 认证') }}</span>
           <div v-for="w in WHY" :key="w.k" class="rv row"><span class="w-ic"><VIcon :name="w.icon" :size="18" color="#A87A00" /></span><span class="col grow" style="gap:2px"><span class="t14m">{{ t(w.k) }}</span><span class="t12 c2">{{ t(w.d) }}</span></span></div>
         </div>
-        <button v-if="step === 'fail'" class="row t12m c2" style="justify-content:center;gap:2px" @click="$router.push('/helpCenter')">{{ t('需要帮助？联系客服') }}<VIcon name="chevron-right" :size="14" /></button>
+        <button v-if="step === 'fail'" class="row t12m c2" style="justify-content:center;gap:2px" @click="toast(t('已打开 LiveChat'))">{{ t('需要帮助？联系客服') }}<VIcon name="chevron-right" :size="14" /></button>
       </div>
       <div class="bottom col" :class="{ lk2: step !== 'fail' }">
         <template v-if="step === 'review'">
@@ -116,11 +116,11 @@
         <!-- 12-18 预评审 N32：在钱包 APP 里返回 1017 不再引导下载，显示原因 + 重新认证 + 联系客服 -->
         <template v-else-if="appEnd">
           <VButton block glow @click="retry">{{ t('重新认证') }}</VButton>
-          <button class="t14m c2" style="height:28px" @click="$router.push('/helpCenter')">{{ t('需要帮助？联系客服') }}</button>
+          <button class="t14m c2" style="height:28px" @click="toast(t('已打开 LiveChat'))">{{ t('需要帮助？联系客服') }}</button>
         </template>
         <template v-else>
           <VButton block glow @click="$router.push('/main/download')">{{ t('点击下载 APP') }}</VButton>
-          <button class="t14m c2" style="height:28px" @click="$router.push('/helpCenter')">{{ t('需要帮助？联系客服') }}</button>
+          <button class="t14m c2" style="height:28px" @click="toast(t('已打开 LiveChat'))">{{ t('需要帮助？联系客服') }}</button>
         </template>
       </div>
     </template>
@@ -138,13 +138,14 @@
           <div v-for="f in INFO" :key="f.k" class="row" style="gap:8px"><span class="t14 ch2 grow">{{ t(f.k) }}</span><span class="t14m cw">{{ /[一-龥]/.test(f.v) ? t(f.v) : f.v }}</span></div>
         </div>
         <!-- 12-17：和「我的」的账户安全卡同一套步骤 -->
-        <SecProgress v-if="step === 'success'" :done="2" />
+        <SecProgress v-if="step === 'success'" />
         <div class="tip row t12"><VIcon name="info" :size="14" />{{ t('收款 UPI 的账户姓名必须与实名姓名一致；实名信息认证后不可更改。') }}</div>
-        <button class="row t12m c2" style="justify-content:center;gap:2px" @click="$router.push('/helpCenter')">{{ t('需要帮助？联系客服') }}<VIcon name="chevron-right" :size="14" /></button>
+        <button class="row t12m c2" style="justify-content:center;gap:2px" @click="toast(t('已打开 LiveChat'))">{{ t('需要帮助？联系客服') }}<VIcon name="chevron-right" :size="14" /></button>
       </div>
       <div v-if="step === 'success'" class="bottom col lk2">
-        <VButton block glow @click="$router.replace('/main/bindemail')">{{ t('去绑定邮箱') }}</VButton>
-        <button class="t14m c2" style="height:28px" @click="$router.replace('/main')">{{ t('稍后再说') }}</button>
+        <!-- 12-22（H5-R2-10）：下一步 = 第一个没完成的；3 项都完成 → 「完成」回「我的」 -->
+        <VButton block glow @click="$router.replace(secNext() ? SEC[secNext() - 1].to : '/main')">{{ secNext() === 1 ? t('去设置支付密码') : secNext() ? t('去绑定邮箱') : t('完成') }}</VButton>
+        <button v-if="secNext()" class="t14m c2" style="height:28px" @click="$router.replace('/main')">{{ t('稍后再说') }}</button>
       </div>
     </template>
 
@@ -190,7 +191,7 @@ import aadhaar from '@/assets/kyc-aadhaar.png'
 import selfieImg from '@/assets/kyc-selfie.png'
 import { t } from '@/proto/i18n'
 import { proto, toast } from '@/proto/store'
-import { secStep } from '@/proto/security'
+import { SEC, sec, secNext, secSet, secStep } from '@/proto/security'
 import SecProgress from '@/components/v11/SecProgress.vue'
 import BlockHost from '@/components/v11/BlockHost.vue'
 
@@ -207,7 +208,7 @@ const INFO = [{ k: '证件', v: 'Aadhaar' }, { k: 'Aadhaar 号码', v: 'XXXX XXX
 
 type Step = 1 | 2 | 3 | 'review' | 'fail' | 'failMany' | 'success' | 'done'
 const appEnd = computed(() => proto.end === 'app' || s === 'failApp') // 12-18 N32
-const STEP_OF: Record<string, Step> = { s1: 1, s1Err: 1, upload: 1, s2: 2, s2Done: 2, s3: 3, s3Rec: 3, s3Done: 3, confirm: 3, kycTomorrow: 3, fail: 2, failMany: 'failMany', failAgain: 'failMany', failApp: 'failMany', success: 'success', done: 'done' }
+const STEP_OF: Record<string, Step> = { s1: 1, s1Err: 1, upload: 1, s2: 2, s2Done: 2, s3: 3, s3Rec: 3, s3Done: 3, confirm: 3, kycTomorrow: 3, fail: 2, failMany: 'failMany', failAgain: 'failMany', failApp: 'failMany', success: 'success', successFirst: 'success', successAll: 'success', done: 'done' }
 const step = ref<Step>(STEP_OF[s] ?? 1)
 const sheet = ref(s === 'upload' ? 'upload' : s === 'confirm' ? 'confirm' : '')
 const card = ref(['s1Err', 's2', 's2Done', 's3', 's3Rec', 's3Done', 'confirm', 'kycTomorrow'].includes(s)); const selfie = ref(['s2Done', 's3', 's3Rec', 's3Done', 'confirm', 'kycTomorrow'].includes(s))
@@ -233,7 +234,9 @@ const submit = () => {
   step.value = nm === 'APP' ? 'failMany' : 'success'
   if (step.value === 'success') secStep(2)
 }
-if (s === 'success') secStep(2)
+if (s === 'success') secSet(2)
+if (s === 'successFirst') { secSet(0); secStep(2) }
+if (s === 'successAll') secSet(3)
 if (s === 'fail') toast(t('自拍与证件照片不是同一人，或人脸未完整在框内。'))
 onUnmounted(() => { clearTimeout(timer); clearInterval(recTimer) })
 const retry = () => { step.value = 1; card.value = false; selfie.value = false; video.value = false; if (!name.value) name.value = NAME; if (!num.value) num.value = '1234 5678 9012'; router.replace('/main/verified?s=s1') }

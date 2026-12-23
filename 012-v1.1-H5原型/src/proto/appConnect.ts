@@ -15,8 +15,8 @@ export const stepOf = (s: unknown): AppStep => {
 /** 只有钱包 APP 才有的状态：H5 查不到手机装没装 */
 export const appOnly = (s: unknown) => stepOf(s) === 'install' || /^(download|addApp)/.test(String(s ?? ''))
 /** 只有 H5 才有的状态：唤醒失败、聊天软件里打开、iPhone；012 APP 方式先填手机号、激活（12-17） */
-export const h5Only = (s: unknown) => ['fail', 'web'].includes(stepOf(s)) || isIphone(s) || /^(appPhone|appGo|offExpired)/.test(String(s ?? ''))
+export const h5Only = (s: unknown) => ['fail', 'web'].includes(stepOf(s)) || isIphone(s) || /^(appPhone|appGo|offExpired|pwa)/.test(String(s ?? ''))
 /** iPhone 打开的画面（状态名以 Iphone 结尾）。线上 H5 按浏览器识别，APP 方式都要拦 */
 export const isIphone = (s: unknown) => /Iphone$/.test(String(s ?? ''))
-/** 只有一个端有的扫码画面：⑱-1 / ⑱-6 扫一扫只有 APP；⑱-13 输入收款地址（从扫码进来）只有 H5 */
-export const scanEnd = (no: string, s: string) => (no === '024' ? 'app' : no === '024-4' && s.startsWith('h5') ? 'h5' : '')
+/** 只有一个端有的扫码画面：⑱-1 / ⑱-6 扫一扫只有 APP；⑱-13 输入收款地址（从扫码进来）、020 下载 App 只有 H5 */
+export const scanEnd = (no: string, s: string) => (no === '024' ? 'app' : no === '024-4' && s.startsWith('h5') ? 'h5' : no === '020' ? 'h5' : '')

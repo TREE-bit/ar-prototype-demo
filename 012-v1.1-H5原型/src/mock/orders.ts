@@ -2,7 +2,7 @@
 // act：[按钮文案, variant, 去向]。12-17：除了「去支付」，去向都先进订单详情（「A|B」= 先进 A 再进 B），返回先到详情，再返回才到列表；chip：[提示色 gray/red/yellow, 图标, 文案]；to：点整行去的详情
 export type Tx = [string, ...(string | number)[]]
 export interface Row { amt: string; sub: Tx; tag: string; chip?: [string, string, string]; act?: [string, string, string]; to: string; cd?: number }
-export interface HRow { tm: string; amt: string; sub: Tx; tag: string; to: string; appeal?: boolean; appealing?: boolean; voucher?: 1 | 2 }
+export interface HRow { tm: string; amt: string; sub: Tx; tag: string; to: string; voucher?: 1 | 2 }
 export interface Day { key: string; label: Tx; n: number; rows: HRow[] }
 
 export const BUY_TODO: Row[] = [
@@ -23,8 +23,8 @@ export const BUY_HIS: Day[] = [
   { key: '11-29', label: ['今天 · {n}-{n}', 11, 29], n: 11, rows: [
     H('14:31', '5,000', 'BANK', '152701', '确认中', 'g5b'), H('14:20', '12,500', 'UPI 栏目', '152699', '确认中', 'g1'), H('14:05', '25,000', 'UPI 栏目', '152696', '申诉中', 'g4'),
     H('14:01', '6,800', 'OTP-UPI', '152695', '确认中', 'g6d'), H('13:58', '12,000', 'OTP-UPI', '152694', '确认中', 'g6'), H('13:52', '8,200', 'UPI 栏目', '152692', '确认超时', 'g3'), H('13:40', '16,059', 'OTP-UPI', '152690', '待支付', '/order/cashier?s=otp&amt=16059'),
-    { ...H('12:48', '10,000', 'UPI 栏目', '152688', '已完成', 'g7'), voucher: 1 }, { ...H('11:05', '3,500', 'UPI 栏目', '152671', '失败', 'g10'), appeal: true }, { ...H('10:20', '2,600', 'OTP-UPI', '152655', '失败', '/order/detail?s=g10ap&amt=2600&ch=OTP-UPI'), appealing: true }, { ...H('09:30', '20,000', 'BANK', '152640', '已完成', 'g7'), voucher: 2 }] },
-  { key: '11-28', label: ['{n}-{n} 周六', 11, 28], n: 4, rows: [H('21:16', '6,000', 'UPI', '151903', '已完成', 'g7'), { ...H('18:42', '15,000', 'UPI 栏目', '151877', '失败', 'g10'), appeal: true }, H('15:10', '2,000', 'BANK', '151820', '取消', 'g9'), H('10:03', '9,800', 'UPI', '151766', '已完成', 'g7')] },
+    { ...H('12:48', '10,000', 'UPI 栏目', '152688', '已完成', 'g7'), voucher: 1 }, H('11:05', '3,500', 'UPI 栏目', '152671', '失败', '/order/detail?s=g10c&amt=3500&ch=UPI 栏目'), H('10:20', '2,600', 'OTP-UPI', '152655', '失败', 'g10c'), { ...H('09:30', '20,000', 'BANK', '152640', '已完成', 'g7'), voucher: 2 }] },
+  { key: '11-28', label: ['{n}-{n} 周六', 11, 28], n: 4, rows: [H('21:16', '6,000', 'UPI', '151903', '已完成', 'g7'), H('18:42', '15,000', 'UPI 栏目', '151877', '失败', '/order/detail?s=g10c&amt=15000&ch=UPI 栏目'), H('15:10', '2,000', 'BANK', '151820', '取消', 'g9'), H('10:03', '9,800', 'UPI', '151766', '已完成', 'g7')] },
   { key: '11-27', label: ['{n}-{n} 周五', 11, 27], n: 6, rows: [H('22:31', '4,000', 'UPI', '151702', '已完成', 'g7'), H('20:05', '7,500', 'BANK', '151688', '已完成', 'g7'), H('17:40', '1,200', 'UPI', '151650', '支付超时', 'g8'), H('14:12', '30,000', 'UPI', '151612', '已完成', 'g7'), H('11:08', '2,500', 'BANK', '151590', '取消', 'g9'), H('09:15', '5,000', 'UPI', '151577', '已完成', 'g7')] },
   { key: '11-26', label: ['{n}-{n} 周四', 11, 26], n: 2, rows: [H('19:22', '8,000', 'UPI', '151520', '已完成', 'g7'), H('10:47', '3,000', 'UPI', '151498', '已完成', 'g7')] },
 ]

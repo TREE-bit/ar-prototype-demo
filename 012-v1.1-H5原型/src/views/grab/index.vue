@@ -1,11 +1,11 @@
 <!-- 022 智能抢单（Figma 022，方案 B：白底 + 顶部浅金渐变）。路由 /grab?s=
-     matching ⑯-4 匹配中 / cancelAsk ⑯-5 取消匹配确认 / matched ⑯-6 匹配成功·待支付 / noMatch ⑯-7 这一轮没匹配到 / cancelOrder ⑯-10（从 ⑯-6 取消订单）
+     matching ⑯-4 匹配中 / cancelAsk ⑯-5 取消匹配确认 / cancelBusy 正在下单，暂时取消不了（12-22） / matched ⑯-6 匹配成功·待支付 / noMatch ⑯-7 这一轮没匹配到 / cancelOrder ⑯-10（从 ⑯-6 取消订单）
      抢单前的画面（⑯-1a / ⑯-1 抢单弹层、⑯-2 选付款账户、⑯-3 APP 未登录、⑯-11 其他钱包、⑯-9 进行中订单已到上限）在 002 买入页 -->
 <template>
   <div class="page">
     <div class="bg-glow" />
     <StatusBar />
-    <NavBar type="sub" :title="t('智能抢单')" @back="$router.back()" @refresh="toast(t('已刷新'))" @close="go('/home/buy')" />
+    <NavBar type="sub" :title="t('智能抢单')" @back="$router.back()" @refresh="toast(t('已刷新'))" @close="go('/home')" />
 
     <div class="content col">
       <!-- 抢单条件卡 -->
@@ -66,10 +66,10 @@
       </template>
       <template v-if="step === 'noMatch'">
         <div class="row" style="gap:10px">
-          <VButton variant="secondary" style="width:112px" @click="go('/home/buy?s=grab')">{{ t('调整金额') }}</VButton>
+          <VButton variant="secondary" style="width:112px" @click="grabRun.t0 = 0; go('/home/buy?s=grab')">{{ t('调整金额') }}</VButton>
           <VButton class="grow" glow @click="restart">{{ t('再次匹配') }}</VButton>
         </div>
-        <button class="t12m cbt" style="height:24px" @click="go('/home/buy')">{{ t('返回挂单列表') }}</button>
+        <button class="t12m cbt" style="height:24px" @click="grabRun.t0 = 0; go('/home/buy')">{{ t('返回挂单列表') }}</button>
       </template>
     </div>
 
@@ -119,6 +119,8 @@ const mmss = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${St
 
 const step = ref<'matching' | 'matched' | 'noMatch'>(s === 'matched' || s === 'cancelOrder' ? 'matched' : s === 'noMatch' ? 'noMatch' : 'matching')
 const sheet = ref(s === 'cancelAsk' ? 'ask' : s === 'cancelOrder' ? 'cancel' : '')
+// 12-22 R05：确认取消时后端正好在下单（1206）→ 不取消，留在匹配页等结果
+if (s === 'cancelBusy') toast(t('正在下单，请稍等结果'), false)
 const used = ref(8); const cur = ref(1); const payLeft = ref(14 * 60 + 59); const auto = ref(3)
 // 原型：匹配中 → 8 秒后匹配成功（状态面板停留的状态不自动跳）→ 3 秒后自动进收银台
 const autoplay = !route.query.s || route.query.play === '1'

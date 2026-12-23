@@ -12,7 +12,7 @@
       <div class="card col box">
         <span class="t14m">{{ t('申诉结果') }}</span>
         <div class="pg row">
-          <span class="st row t12m"><i class="dt" />{{ buy ? t('提交申诉') : t('买家申诉') }}</span><span class="ln" />
+          <span class="st row t12m"><i class="dt" />{{ buy ? t('提交申诉##步骤') : t('买家申诉') }}</span><span class="ln" />
           <span class="st row t12m"><i class="dt" />{{ t('客服处理') }}</span><span class="ln" />
           <span class="st row t12m"><i class="dt" :class="ok ? 'ok' : 'bad'" />{{ ok ? t('申诉成功') : t('申诉失败') }}</span>
         </div>
@@ -37,8 +37,8 @@
         <!-- 12-12：去掉「所属卖单 · 查看卖出详情」跳转（同 005-2，#10） -->
       </div>
 
-      <VButton variant="secondary" block @click="$router.push('/helpCenter')">{{ t('联系客服') }}</VButton>
-      <div v-if="buy" class="row t12" style="gap:6px;justify-content:center"><span class="c3">{{ t('遇到问题？') }}</span><button class="row t12m cbt" style="gap:2px" @click="$router.push('/helpCenter')">{{ t('联系客服') }}<VIcon name="chevron-right" :size="14" /></button></div>
+      <VButton variant="secondary" block @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}</VButton>
+      <div v-if="buy" class="row t12" style="gap:6px;justify-content:center"><span class="c3">{{ t('遇到问题？') }}</span><button class="row t12m cbt" style="gap:2px" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}<VIcon name="chevron-right" :size="14" /></button></div>
     </div>
   </div>
 </template>

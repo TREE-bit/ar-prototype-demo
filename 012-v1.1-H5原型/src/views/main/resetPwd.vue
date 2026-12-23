@@ -14,7 +14,7 @@
           <span class="t12 c2 center">{{ t('验证码已发送至注册手机号 +{n} ****{n}', 91, 3210) }}</span>
           <OtpInput style="justify-content:center" :value="code" :error="codeErr" />
           <span v-if="codeErr" class="t12 cdanger">{{ t('验证码错误或已过期，请重新输入') }}</span>
-          <div class="row"><span class="t12 c3">{{ t('重新发送（{n}s）', left) }}</span><span class="grow" /><button class="t12m cbt" @click="$router.push('/helpCenter')">{{ t('收不到验证码？联系客服') }}</button></div>
+          <div class="row"><span class="t12 c3">{{ t('重新发送（{n}s）', left) }}</span><span class="grow" /><button class="t12m cbt" @click="toast(t('已打开 LiveChat'))">{{ t('收不到验证码？联系客服') }}</button></div>
         </div>
 
         <!-- 第 2 步：新密码 -->

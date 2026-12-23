@@ -1,12 +1,13 @@
 <!-- 下载银行 APP（012 ⑤-19，12-17 改成公共弹框）：首次添加、没装、唤醒失败点「去下载」都用它。固定带「先卸载正版」提醒（正版和我们提供的包名一样，不卸载装不上）。
      样子：确认 → 下载中 → 点击安装；下载失败（重试 / 用浏览器下载）；装不上（只有钱包 APP，看签名发现还是正版）。
-     状态地址 downloadFail / downloadBad 直接看后两种；init 同理 -->
+     没允许「安装未知应用」→ 去设置（仅钱包 APP，12-22）。
+     状态地址 downloadFail / downloadBad / downloadPerm 直接看；init 同理 -->
 <template>
   <BottomSheet :show="show" title="" :mask-close="false" pad="20px 16px 28px" :title-h="20" @close="close">
     <span style="align-self:center"><BankIcon :name="bank" :size="56" /></span>
     <div class="col" style="gap:6px;align-items:center"><div class="t16b center">{{ x.title }}</div><div class="t14 c2 center" style="text-wrap:balance">{{ x.desc }}</div></div>
     <div v-if="st === 'ing'" class="bar"><i :style="{ width: pct + '%' }" /></div>
-    <div v-if="st !== 'fail'" class="warn row t12"><VIcon name="alert" :size="16" /><span class="grow">{{ b(t('手机上已有 PhonePe？先卸载它，再安装，不然装不上。')) }}</span></div>
+    <div v-if="st !== 'fail' && st !== 'perm'" class="warn row t12"><VIcon name="alert" :size="16" /><span class="grow">{{ b(t('手机上已有 PhonePe？先卸载它，再安装，不然装不上。')) }}</span></div>
     <VButton block :variant="st === 'ing' ? 'disabled' : 'primary'" @click="main">{{ x.btn }}</VButton>
     <button class="t14m c2" style="height:32px;flex:none" @click="sub">{{ x.sub }}</button>
   </BottomSheet>
@@ -19,7 +20,7 @@ import VIcon from './VIcon.vue'
 import VButton from './VButton.vue'
 import { t } from '@/proto/i18n'
 import { toast } from '@/proto/store'
-type St = 'ask' | 'ing' | 'done' | 'fail' | 'bad'
+type St = 'ask' | 'ing' | 'done' | 'fail' | 'bad' | 'perm'
 const props = withDefaults(defineProps<{ show: boolean; bank: string; name: string; init?: St }>(), { init: 'ask' })
 const emit = defineEmits<{ close: []; installed: [] }>()
 const b = (s: string) => s.replace(/PhonePe/g, props.name)
@@ -33,16 +34,18 @@ const x = computed(() => ({
   done: { title: t('下载好了'), desc: t('点「点击安装」，按手机提示装好。'), btn: t('点击安装'), sub: t('用浏览器下载') },
   fail: { title: t('下载失败'), desc: t('请检查网络后重试，或用浏览器下载。'), btn: t('重试'), sub: t('用浏览器下载') },
   bad: { title: b(t('PhonePe 没装上')), desc: b(t('手机上还是原来的 PhonePe。卸载它以后，再点安装。')), btn: t('重新安装'), sub: t('稍后再去') },
+  perm: { title: t('请允许安装未知应用'), desc: t('在手机设置里打开「允许安装未知应用」，再回来点安装。'), btn: t('去设置'), sub: t('稍后再去') },
 }[st.value]))
 const load = () => { st.value = 'ing'; pct.value = 1; stop(); tm = window.setInterval(() => { pct.value = Math.min(100, pct.value + 17); if (pct.value >= 100) { stop(); st.value = 'done' } }, 300) }
 const main = () => {
   if (st.value === 'ask' || st.value === 'fail') return load()
   if (st.value === 'ing') return
+  if (st.value === 'perm') { toast(t('已打开手机设置')); st.value = 'done'; return }
   toast(t('正在安装…')); setTimeout(() => props.show && emit('installed'), 900)
 }
 const close = () => { stop(); emit('close') }
 const sub = () => {
-  if (st.value === 'ing' || st.value === 'bad') return close()
+  if (st.value === 'ing' || st.value === 'bad' || st.value === 'perm') return close()
   stop(); toast(t('已交给浏览器下载，下好后点它安装')); emit('installed')
 }
 </script>

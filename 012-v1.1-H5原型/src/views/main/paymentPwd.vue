@@ -17,7 +17,7 @@
             <span class="t14m">{{ t('短信验证码') }}</span>
             <OtpInput :value="sms" :error="smsErr" />
             <span v-if="smsErr" class="row t12 cdanger" style="gap:4px"><VIcon name="alert" :size="14" />{{ t('验证码错误，请重新输入') }}</span>
-            <div class="row"><span v-if="left > 0" class="t12 c3">{{ t('重新发送（{n}s）', left) }}</span><button v-else class="t12m cbt" @click.stop="left = 60; sms = ''; smsErr = false; focus = 'sms'; toast(t('验证码已重新发送'))">{{ t('重新发送') }}</button><span class="grow" /><button class="t12m cbt" @click.stop="$router.push('/helpCenter')">{{ t('收不到验证码？联系客服') }}</button></div>
+            <div class="row"><span v-if="left > 0" class="t12 c3">{{ t('重新发送（{n}s）', left) }}</span><button v-else class="t12m cbt" @click.stop="left = 60; sms = ''; smsErr = false; focus = 'sms'; toast(t('验证码已重新发送'))">{{ t('重新发送') }}</button><span class="grow" /><button class="t12m cbt" @click.stop="toast(t('已打开 LiveChat'))">{{ t('收不到验证码？联系客服') }}</button></div>
           </div>
           <div v-for="(f, i) in fields" :key="f.k" class="pr col" :class="{ line: i || needSms }">
             <div class="row" style="gap:12px" @click="focus = f.k">
@@ -46,9 +46,9 @@
       <div v-if="focus" class="bottom"><NumKeypad @key="key" @del="del" /></div>
 
     <!-- 成功：底部上滑弹框（12-17，原来是整页）。③-4 已设置 / ③-11 已修改 / 已重设 -->
-    <ResultSheet :show="ok" :title="mode === 'set' ? t('支付密码已设置') : mode === 'change' ? t('支付密码已修改') : t('支付密码已重设')" :desc="mode === 'set' ? t('添加收款账户、转账时需要输入') : t('下次添加收款账户、转账时用新密码')"
-      :btn="mode === 'set' ? t('去实名认证') : t('完成')" :link="mode === 'set' ? t('稍后再说') : ''" @primary="mode === 'set' ? router.replace('/main/verified') : leave()" @link="router.replace('/main')">
-      <SecProgress v-if="mode === 'set'" :done="1" style="padding:0" />
+    <ResultSheet :show="ok" :title="mode === 'set' ? t('支付密码已设置') : mode === 'change' ? t('支付密码已修改') : t('支付密码已重设')" :desc="mode === 'set' ? t('添加收款账户、付款时需要输入') : t('下次添加收款账户、付款时用新密码')"
+      :btn="mode === 'set' && secNext() ? (secNext() === 2 ? t('去实名认证') : t('去绑定邮箱')) : t('完成')" :link="mode === 'set' && secNext() ? t('稍后再说') : ''" @primary="mode === 'set' && secNext() ? router.replace(SEC[secNext() - 1].to) : leave()" @link="router.replace('/main')">
+      <SecProgress v-if="mode === 'set'" style="padding:0" />
     </ResultSheet>
   </div>
 </template>
@@ -67,7 +67,7 @@ import SecProgress from '@/components/v11/SecProgress.vue'
 import { t } from '@/proto/i18n'
 import { toast } from '@/proto/store'
 import { pinClear, pinFail, pinLock } from '@/proto/pinLock'
-import { secStep } from '@/proto/security'
+import { SEC, secNext, secSet, secStep } from '@/proto/security'
 
 type Mode = 'set' | 'change' | 'forgot'
 const route = useRoute(); const router = useRouter()
@@ -76,7 +76,7 @@ const MODE_OF: Record<string, Mode> = { set: 'set', mismatch: 'set', setFilled: 
 const mode = ref<Mode>(MODE_OF[s] || 'set')
 const TITLE = { set: '设置支付密码', change: '修改支付密码', forgot: '重设支付密码' }
 const BTN = { set: '确认设置', change: '确认修改', forgot: '确认重设' }
-const SUB = { set: () => t('{n} 位数字，添加收款账户、转账时需要输入', 4), change: () => t('验证码已发送至注册手机号 +{n} ****{n}', 91, 3210), forgot: () => t('验证码已发送至注册手机号 +{n} ****{n}', 91, 3210) }
+const SUB = { set: () => t('{n} 位数字，添加收款账户、付款时需要输入', 4), change: () => t('验证码已发送至注册手机号 +{n} ****{n}', 91, 3210), forgot: () => t('验证码已发送至注册手机号 +{n} ****{n}', 91, 3210) }
 const needSms = computed(() => mode.value !== 'set') // 12-17：修改也要验证账号手机短信
 const fields = computed(() => mode.value === 'set'
   ? [{ k: 'n1', label: '支付密码' }, { k: 'n2', label: '确认支付密码' }]
@@ -123,7 +123,7 @@ const init: Record<string, () => void> = {
   set: () => { if (route.query.s) val.n1 = '12' }, // 从「去设置」走进来是空的，只有状态面板看「填写中」才预填
   mismatch: () => { val.n1 = '1234'; err.n2 = t('两次输入不一致，请重新输入'); focus.value = 'n2' },
   setFilled: () => { val.n1 = '1234'; val.n2 = '1234'; hint.value = '猫的生日'; focus.value = '' },
-  setOk: () => { val.n1 = '1234'; val.n2 = '1234'; hint.value = '猫的生日'; focus.value = ''; ok.value = true; secStep(1) },
+  setOk: () => { val.n1 = '1234'; val.n2 = '1234'; hint.value = '猫的生日'; focus.value = ''; ok.value = true; secSet(1) },
   change: () => { if (!route.query.s || route.query.from) return; sms.value = '482916'; val.cur = '1234'; val.n1 = '56'; hint.value = '猫的生日'; focus.value = 'n1' },
   smsErr: () => { sms.value = '482016'; smsErr.value = true; val.cur = '1234'; val.n1 = '5678'; val.n2 = '5678'; hint.value = '猫的生日'; focus.value = 'sms' },
   wrong: () => { sms.value = '482916'; pinLock.n = 1; err.cur = t('支付密码错误，还可以输入 {n} 次', 2); val.n1 = '5678'; val.n2 = '5678'; hint.value = '猫的生日'; focus.value = '' },

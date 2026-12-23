@@ -5,6 +5,7 @@
     <div class="col" style="gap:12px;padding:0 16px 8px">
       <div class="row" style="gap:8px;height:24px"><span class="t16b grow" :class="{ ct: center }">{{ title || t('连接收款账户') }}</span><button @click="$emit('close')"><VIcon name="close" :size="20" color="#9EA4AC" /></button></div>
       <div :class="center ? 't12 c2 center' : 't14 c2'">{{ sendFail && upi ? t('{upi} 已断连。点「重新发送」，收到验证码后填满 {n} 位自动连接。', upi, 6) : desc }}</div>
+      <div v-if="tip" class="rs row t12m"><VIcon name="refresh" :size="14" /><span class="grow">{{ tip }}</span></div>
       <OtpInput :style="center ? 'justify-content:center' : ''" :value="code" :error="!!err && red && !sendFail" :disabled="sendFail" />
       <div v-if="err" class="row t12 cdanger" style="gap:4px"><VIcon name="alert" :size="14" />{{ err }}</div>
       <template v-if="pass">
@@ -33,7 +34,7 @@ import { useRoute } from 'vue-router'
 import { t } from '@/proto/i18n'
 import { OTP_FAIL, otpFail } from '@/proto/otpErr'
 import { toast } from '@/proto/store'
-const props = withDefaults(defineProps<{ show: boolean; title?: string; desc: string; init?: string; initErr?: string; initLeft?: number; pass?: '' | 'moneyview' | 'slice'; initPass?: string; unsent?: boolean; late?: boolean; center?: boolean }>(), { init: '', initErr: '', initLeft: 60, pass: '', initPass: '', unsent: false, late: false, center: false })
+const props = withDefaults(defineProps<{ show: boolean; title?: string; desc: string; init?: string; initErr?: string; initLeft?: number; pass?: '' | 'moneyview' | 'slice'; initPass?: string; unsent?: boolean; late?: boolean; center?: boolean; tip?: string }>(), { init: '', initErr: '', initLeft: 60, pass: '', initPass: '', unsent: false, late: false, center: false, tip: '' })
 const emit = defineEmits<{ close: []; done: []; sent: []; code: [c: string] }>()
 const code = ref(props.init); const err = ref(props.initErr); const left = ref(props.initLeft); const pw = ref(props.initPass)
 const sendFail = ref(false)
@@ -76,6 +77,8 @@ const key = (k: string) => {
 <style scoped>
 /* center：024 转账的短信验证，和支付密码弹层一样居中 */
 .ct { text-align: center; padding-left: 28px; } .cc { justify-content: center; color: var(--brand-text); } .cc > :first-child { font-weight: 500; }
+/* tip：重连后会继续卖出的卖单（12-22 R03） */
+.rs { padding: 8px 12px; gap: 6px; border-radius: 12px; background: var(--sell-tint); color: var(--sell); }
 .pw { gap: 8px; }
 .pc { width: 46px; height: 54px; flex: none; border-radius: 12px; background: var(--bg-subtle, #F5F6F8); display: flex; align-items: center; justify-content: center; }
 .pw.on .pc.cur { box-shadow: inset 0 0 0 1.5px #FFC40B; }

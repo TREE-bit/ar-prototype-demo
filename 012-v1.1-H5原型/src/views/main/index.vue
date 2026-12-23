@@ -4,7 +4,7 @@
 <template>
   <div class="page">
     <StatusBar />
-    <NavBar :bell="unread" @scan="go(scanTo())" @bell="go('/main/notice')" @refresh="toast(t('已刷新'))" />
+    <NavBar :bell="unread" @scan="go(scanTo())" @bell="go('/main/message')" @refresh="toast(t('已刷新'))" />
     <div class="content col">
       <!-- 身份卡 -->
       <div class="pc col" @click="go('/main/securityCenter')">
@@ -40,7 +40,7 @@
       <!-- 账户安全（12-16）：0/3 一直展开；1/3、2/3 默认收起成一行，点整行展开、点标题行收起；3/3 不显示，入口放到「更多」第一行 -->
       <div v-if="secFold && !secOpen" class="card secd row" @click="secOpen = true">
         <span class="sd-ic"><VIcon name="shield" :size="20" /></span>
-        <span class="col grow" style="gap:2px;min-width:0"><span class="t14m">{{ t('账户安全') }}</span><span class="t12 c2 ellipsis">{{ t(SEC[st.done].next) }}</span></span>
+        <span class="col grow" style="gap:2px;min-width:0"><span class="t14m">{{ t('账户安全') }}</span><span class="t12 c2 ellipsis">{{ t(nx.next) }}</span></span>
         <span class="n17 cok">{{ st.done }}/3</span><VIcon name="chevron-down" :size="16" />
       </div>
       <div v-else-if="st.done < 3" class="card sec col">
@@ -48,12 +48,12 @@
         <div class="row" style="gap:4px"><span v-for="i in 3" :key="i" class="seg" :class="{ on: i <= st.done }" /></div>
         <div class="todo row">
           <VIcon name="alert" :size="18" color="#B46A00" />
-          <span class="col grow" style="gap:2px;min-width:0"><span class="t14m">{{ t(SEC[st.done].title) }}</span><span class="t12 c2 ellipsis">{{ t(SEC[st.done].desc) }}</span></span>
-          <VButton variant="secondary" size="S" @click.stop="go(SEC[st.done].to)">{{ t(SEC[st.done].btn) }}</VButton>
+          <span class="col grow" style="gap:2px;min-width:0"><span class="t14m">{{ t(nx.title) }}</span><span class="t12 c2 ellipsis">{{ t(nx.desc) }}</span></span>
+          <VButton variant="secondary" size="S" @click.stop="go(nx.to)">{{ t(nx.btn) }}</VButton>
         </div>
-        <span v-if="st.done < 2" class="t12 c2">{{ t('还差：' + SEC.slice(st.done + 1).map((x) => x.chip).join(' · ')) }}</span>
+        <span v-if="st.done < 2" class="t12 c2">{{ t('还差：' + SEC.filter((x, i) => !secHas(i + 1) && x !== nx).map((x) => x.chip).join(' · ')) }}</span>
         <div v-if="st.done" class="row" style="gap:6px;flex-wrap:wrap">
-          <span v-for="i in st.done" :key="i" class="okc row t11m"><VIcon name="check" :size="12" />{{ t(SEC[i - 1].chip) }}</span>
+          <span v-for="i in sec.have" :key="i" class="okc row t11m"><VIcon name="check" :size="12" />{{ t(SEC[i - 1].chip) }}</span>
         </div>
       </div>
 
@@ -89,7 +89,7 @@
 
       <SectionHeader>{{ t('更多') }}</SectionHeader>
       <div class="card col">
-        <button v-for="(m, i) in MORE" :key="m.k" class="lr row" :class="{ line: i }" @click="m.act()">
+        <button v-for="(m, i) in MORE.filter((x) => !x.h5 || proto.end !== 'app')" :key="m.k" class="lr row" :class="{ line: i }" @click="m.act()">
           <VIcon :name="m.icon" :size="20" /><span class="t14 grow" style="text-align:left">{{ t(m.k) }}</span>
           <span v-if="m.badge" class="bdg n12">{{ m.badge }}</span>
           <span v-else-if="m.hint" class="t12 c3">{{ m.hint() }}</span>
@@ -104,7 +104,7 @@
     <!-- 025 ⑲-5 退出登录确认 -->
     <CenterDialog :show="sheet === 'logout'" @close="sheet = ''">
       <span class="lo-ic"><VIcon name="g-logout" :size="26" color="#E5484D" /></span>
-      <span class="col" style="gap:4px;align-items:center;text-align:center"><span class="t16b">{{ t('确定退出登录？') }}</span><span class="t12 c2">{{ t('退出后要用手机号和登录密码重新登录') }}</span></span>
+      <span class="col" style="gap:4px;align-items:center;text-align:center"><span class="t16b">{{ t('确定退出登录？') }}</span><span class="t12 c2">{{ s === 'logoutM' ? t('再次登录：从商户平台进入；或者用手机号，点「忘记密码」设置登录密码后登录') : t('退出后要用手机号和登录密码重新登录') }}</span></span>
       <VButton variant="danger" block @click="go('/login?s=logout')">{{ t('退出登录') }}</VButton>
       <button class="t12m c2 dlk" @click="sheet = ''">{{ t('取消') }}</button>
     </CenterDialog>
@@ -145,7 +145,7 @@ import CenterDialog from '@/components/v11/CenterDialog.vue'
 import { BADGE } from '@/mock/task'
 import { t } from '@/proto/i18n'
 import { fmt } from '@/proto/fmt'
-import { AVATARS, profile, sec, SEC } from '@/proto/security'
+import { AVATARS, profile, sec, SEC, secHas, secNext, secSet } from '@/proto/security'
 import { proto, scanTo, toast } from '@/proto/store'
 
 const route = useRoute(); const router = useRouter()
@@ -164,10 +164,11 @@ const STATES: Record<string, { lv: number; verified: boolean; team: boolean; mem
 }
 // 流程里完成了哪项就按哪项显示（proto/security.ts）；状态面板重新选状态时从那个状态开始
 const base = STATES[s === 'pinOpen' ? 'pin' : s] || STATES.v3
-if (route.query.s ? sec.from !== s : sec.n < 0) { sec.n = base.done; sec.from = s }
+if (route.query.s ? sec.from !== s : !sec.on) secSet(base.done, s)
 const start = STATES[sec.from === 'pinOpen' ? 'pin' : sec.from] || base
-const st = { ...start, done: sec.n, verified: start.verified || sec.n >= 2, payout: start.payout === 'lock' && sec.n > 0 ? 'empty' as const : start.payout }
+const st = { ...start, done: sec.have.length, verified: start.verified || secHas(2), payout: start.payout === 'lock' && secHas(1) ? 'empty' as const : start.payout }
 // 账户安全可收起（1/3、2/3）；每次进入都是收起，不记住上次状态
+const nx = SEC[(secNext() || 1) - 1] // 下一步 = 第一个没完成的
 const secFold = st.done > 0 && st.done < 3
 const secOpen = ref(s === 'pinOpen' && st.done === 1)
 const fresh = st.lv === 0
@@ -183,18 +184,19 @@ const HELP = [
   { k: '7×24 客服', icon: 'g-headset', to: '/helpCenter' },
   { k: '用户须知', icon: 'g-info', to: '/main/userNotice' },
 ]
-const sheet = ref(s === 'langTest' ? 'lang' : s === 'lang' || s === 'logout' ? s : '')
+const sheet = ref(s === 'langTest' ? 'lang' : s === 'lang' || s === 'logout' ? s : s === 'logoutM' ? 'logout' : '')
 // 12-16（K2-285）：中文只在测试环境显示（?s=langTest 演示），正式环境只有 English / हिन्दी
 const ALL_LANGS = [{ k: 'zh' as const, name: '中文' }, { k: 'en' as const, name: 'English' }, { k: 'hi' as const, name: 'हिन्दी' }]
 const LANGS = computed(() => ALL_LANGS.filter((l) => l.k !== 'zh' || s === 'langTest'))
-const MORE = [
+const MORE: { k: string; icon: string; h5?: boolean; badge?: number; hint?: () => string; act: () => unknown }[] = [
   // 12-16：账户安全 3/3 后上面的卡隐藏，入口放到这里（快捷 / NPC 会员也有）
   ...(st.done === 3 ? [{ k: '账户安全', icon: 'g-shield', act: () => go('/main/securityCenter') }] : []),
   // 12-15：快捷 / NPC 会员不显示邀请好友
   ...(st.team ? [{ k: '邀请好友', icon: 'g-user-plus', hint: () => t('邀请码 {code}', 'ARBN1JU'), act: () => go('/main/invite') }] : []),
-  { k: '消息中心', icon: 'g-bell', badge: unread.value, act: () => go('/main/notice') },
-  { k: '添加到桌面', icon: 'g-phone', hint: () => t('下次一键打开'), act: () => (pwa.value = true) },
-  { k: '下载官方 APP', icon: 'g-download', act: () => go('/main/download') },
+  { k: '消息中心', icon: 'g-bell', badge: unread.value, act: () => go('/main/message') },
+  // 12-23：只有 H5 有这两个入口，Android 不做
+  { k: '添加到桌面', icon: 'g-phone', h5: true, hint: () => t('下次一键打开'), act: () => (pwa.value = true) },
+  { k: '下载官方 APP', icon: 'g-download', h5: true, act: () => go('/main/download') },
   { k: '切换语言', icon: 'g-globe', hint: () => ALL_LANGS.find((l) => l.k === proto.lang)!.name, act: () => (sheet.value = 'lang') },
 ]
 </script>

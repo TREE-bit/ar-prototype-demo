@@ -70,7 +70,7 @@
         <div class="col" style="gap:12px"><SubRow v-for="r in d.others" :key="r.id" :amount="r.amount" :status="r.status" :tone="ROW_TONE[r.status]" :no="'MS2563024' + r.no" :time="r.time" :mute="['支付超时', '取消', '失败'].includes(r.status)" @open="openSub(ROW_SUB[r.status], r)" /></div>
       </template>
 
-      <div class="row t12 c3" style="justify-content:center;gap:4px">{{ t('卖出遇到问题？') }}<button class="row t12m cbt" style="gap:2px" @click="go('/helpCenter')">{{ t('联系客服') }}<VIcon name="chevron-right" :size="14" /></button></div>
+      <div class="row t12 c3" style="justify-content:center;gap:4px">{{ t('卖出遇到问题？') }}<button class="row t12m cbt" style="gap:2px" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}<VIcon name="chevron-right" :size="14" /></button></div>
     </div>
 
     <!-- ③p / ③q 撤单 -->
@@ -78,8 +78,8 @@
       <div class="row" style="gap:8px;height:24px;flex:none"><span class="t16b grow">{{ t('撤单') }}</span><button @click="sheet = ''"><VIcon name="close" :size="20" color="#9EA4AC" /></button></div>
       <div class="cx col">
         <div class="row" style="gap:8px"><span class="t14 c2 grow ellipsis">{{ t('撤回未匹配，退回可用余额') }}</span><span class="n14">{{ fmt(rest) }} ARB</span></div>
-        <!-- C01（12-19 同线上）：当天撤单次数 / 后台上限；用完后不显示撤单入口 -->
-        <div class="row" style="gap:8px"><span class="t14 c2 grow ellipsis">{{ t('今日剩余可撤单次数') }}</span><span class="n14">{{ cancelLeft }} / {{ CANCEL_MAX }}</span></div>
+        <!-- C01（12-19 同线上）：当天撤单次数 / 后台上限；用完后不显示撤单入口。12-22：只有匹配中有这一行 -->
+        <div v-if="d.status === '匹配中'" class="row" style="gap:8px"><span class="t14 c2 grow ellipsis">{{ t('今日剩余可撤单次数') }}</span><span class="n14">{{ cancelLeft }} / {{ CANCEL_MAX }}</span></div>
         <div v-if="running" class="row t12 cpend" style="gap:6px;align-items:flex-start"><VIcon name="hourglass" :size="14" style="margin-top:1px" /><span>{{ t('还有 {n} 笔子单在进行中，照常进行。撤单后卖单变为「超时待完结」，子单全部结束后自动变为部分成功或失败。', running) }}</span></div>
       </div>
       <!-- 撤单不选原因（K-Q01）；次数同线上（12-19 C01，后台 cancelMatchTimesLimit），Figma ③p-2 1033:46436 -->
@@ -121,7 +121,7 @@ const isCancel = route.path === '/sell/cancel'
 const s = (route.query.s as string) || (isCancel ? 'reason' : 'new')
 const go = (p: string) => router.push(p)
 
-const base = isCancel ? 'matching' : s.startsWith('resellOtp') ? 'timeoutOtp' : (s === 'resell' || s.startsWith('resellApp') || s === 'timeoutCancel' || s === 'cancelLimit') ? 'timeout' : s === 'autoRe' ? 'matching' : details[s] ? s : 'new'
+const base = isCancel ? 'matching' : s.startsWith('resellOtp') ? 'timeoutOtp' : (s === 'resell' || s.startsWith('resellApp') || s === 'timeoutCancel') ? 'timeout' : s === 'autoRe' || s === 'cancelLimit' ? 'matching' : details[s] ? s : 'new'
 const d = reactive(details[base]())
 const cancelled = ref(false)
 const resent = ref(false)
@@ -140,10 +140,10 @@ const ROW_TONE = { 确认中: 'info', 待支付: 'pending', 复核中: 'info', �
 const openSub = (k: string, x: { amount: number; no: string }) => go(`/order/sub?s=${k}&amt=${x.amount}&no=${x.no}`)
 const ended = computed(() => ['部分成功', '已完成', '失败'].includes(d.status))
 const endedOpen = ref(false)
-// C01 撤单次数（同线上）：用完 → 不显示撤单（后端 cancellable = false）
+// C01 撤单次数（同线上，12-22 写清）：只管匹配中 —— 用完不显示撤单；匹配超时不扣次数、不受上限，弹层不写剩余次数
 const CANCEL_MAX = 3
 const cancelLeft = ref(s === 'cancelLimit' ? 0 : 2)
-const canRevoke = computed(() => cancelLeft.value > 0 && ((d.status === '匹配中' && !cancelled.value) || d.status === '匹配超时'))
+const canRevoke = computed(() => (d.status === '匹配中' && !cancelled.value && cancelLeft.value > 0) || d.status === '匹配超时')
 const revokeTip = computed(() => (d.status === '匹配超时' ? t('不想等了？可以撤回 {n} ARB', fmt(rest.value)) : d.matched ? t('只撤未匹配的 {n} ARB，子单照常进行', fmt(rest.value)) : t('还没匹配到买家，可以整笔撤回')))
 const rest = computed(() => d.total - d.matched)
 const running = computed(() => d.todo.length + d.doing.length)
@@ -167,7 +167,8 @@ const sheet = ref('')
 const unsentRe = ref(false) // 进详情自动弹重连：先点「发送验证码」才发短信
 const otpFor = ref<SubTodo>()
 const todoAct = (x: SubTodo) => {
-  if (x.kind === 'appeal' || x.kind === 'frozenCs') return go('/helpCenter')
+  if (x.kind === 'appeal') return toast(t('已打开 LiveChat')) // 申诉中开在线客服，冻结单进工单
+  if (x.kind === 'frozenCs') return go('/helpCenter')
   otpFor.value = x; sheet.value = x.kind === 'frozenApp' ? 'app' : 'otp'
 }
 const otpDesc = computed(() => otpFor.value?.kind === 'frozen'
@@ -190,7 +191,7 @@ const resold = () => { sheet.value = ''; d.acc.ok = true; d.status = '匹配中'
 // ⑥ 撤单
 const openCancel = () => { sheet.value = 'cancel' }
 const doCancel = () => {
-  sheet.value = ''; cancelLeft.value--
+  sheet.value = ''; if (d.status === '匹配中') cancelLeft.value--
   // 没有子单（刚挂出）：整笔撤回 → 失败（结束态本次不做），回卖出页
   if (!running.value && !d.matched) { toast(t('已撤单，{n} ARB 已退回可用余额', fmt(rest.value))); router.replace('/sell'); return }
   // 还有进行中子单 → 超时待完结（③r）

@@ -24,13 +24,13 @@
       <!-- 第 1 步：当前邮箱验证码 -->
       <div v-if="mode === 'old'" class="card box col">
         <div class="fg"><span class="t12m c2">{{ t('当前邮箱') }}</span><span class="ipt t14 num row">{{ mask(email) }}</span><span v-if="oldSent" class="t12 c3">{{ t('验证码已发送至当前邮箱，{n} 分钟内有效', 5) }}</span></div>
-        <VButton :variant="oldSent && left > 0 ? 'disabled' : 'secondary'" block size="M" @click="sendOld">{{ oldSent ? (left > 0 ? t('重新发送（{n}s）', left) : t('重新发送验证码')) : t('发送验证码到当前邮箱') }}</VButton>
+        <VButton :variant="oldSent && left > 0 ? 'disabled' : 'secondary'" block size="M" @click="sendOld">{{ oldSent ? (left > 0 ? t('重新发送（{n}s）', left) : t('重新发送验证码##邮箱')) : t('发送验证码到当前邮箱') }}</VButton>
         <span class="t12m c2">{{ t('当前邮箱验证码') }}</span>
         <div @click="oldSent && (focus = 'old')"><OtpInput :value="oldCode" :error="oldErr" /></div>
         <span v-if="oldErr" class="t12 cdanger center">{{ t('验证码错误或已过期（{n} 分钟内有效），请重新发送', 5) }}</span>
         <div class="row">
           <span class="t12 grow c3">{{ oldErr ? '' : oldSent ? t('验证码 {n} 分钟内有效', 5) : t('先发送验证码，{n} 分钟内有效', 5) }}</span>
-          <span v-if="oldSent" class="t12 c2">{{ t('收不到验证码？') }}<button class="t12m cbt" @click="$router.push('/helpCenter')">{{ t('联系客服') }}</button></span>
+          <span v-if="oldSent" class="t12 c2">{{ t('收不到验证码？##邮箱') }}<button class="t12m cbt" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}</button></span>
         </div>
       </div>
 
@@ -42,13 +42,13 @@
           <input v-model="input" class="ipt t14" :class="{ err: mailErr }" type="email" :placeholder="mode === 'change' ? t('请输入新邮箱地址') : t('请输入邮箱地址')" @focus="focus = ''" @input="mailErr = ''; sent = false" />
           <span v-if="mailErr" class="t12 cdanger">{{ mailErr }}</span>
           <span v-else-if="sent" class="t12 c3">{{ mode === 'change' ? t('验证码已发送至新邮箱，{n} 分钟内有效', 5) : t('验证码已发送，{n} 分钟内有效，请到收件箱或垃圾邮件查看', 5) }}</span></div>
-          <VButton :variant="(sent && left > 0) || mailErr ? 'disabled' : 'secondary'" block size="M" @click="send">{{ sent ? (left > 0 ? t('重新发送（{n}s）', left) : t('重新发送验证码')) : t('发送验证码') }}</VButton>
+          <VButton :variant="(sent && left > 0) || mailErr ? 'disabled' : 'secondary'" block size="M" @click="send">{{ sent ? (left > 0 ? t('重新发送（{n}s）', left) : t('重新发送验证码##邮箱')) : t('发送验证码##邮箱') }}</VButton>
           <span class="t12m c2">{{ t('邮箱验证码') }}</span>
           <div @click="sent && (focus = 'code')"><OtpInput :value="code" :error="codeErr" /></div>
           <span v-if="codeErr" class="t12 cdanger center">{{ t('验证码错误或已过期（{n} 分钟内有效），请重新发送', 5) }}</span>
           <div class="row">
             <span class="t12 grow c3">{{ codeErr ? '' : sent ? t('验证码 {n} 分钟内有效', 5) : t('先发送验证码，{n} 分钟内有效', 5) }}</span>
-            <span v-if="sent" class="t12 c2">{{ t('收不到验证码？') }}<button class="t12m cbt" @click="$router.push('/helpCenter')">{{ t('联系客服') }}</button></span>
+            <span v-if="sent" class="t12 c2">{{ t('收不到验证码？##邮箱') }}<button class="t12m cbt" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}</button></span>
           </div>
         </div>
       </template>
@@ -79,7 +79,7 @@ import NumKeypad from '@/components/v11/NumKeypad.vue'
 import OtpInput from '@/components/v11/OtpInput.vue'
 import { t } from '@/proto/i18n'
 import { toast } from '@/proto/store'
-import { secStep } from '@/proto/security'
+import { sec, secStep } from '@/proto/security'
 
 type Mode = 'bind' | 'bound' | 'old' | 'change'
 const s = (useRoute().query.s as string) || 'bind'
@@ -117,7 +117,7 @@ const submit = () => {
   const wasChange = mode.value === 'change'
   email.value = input.value
   if (!wasChange) secStep(3)
-  go('bound'); toast(wasChange ? t('邮箱已更换 · 新旧邮箱都收到安全通知') : t('绑定成功 · 账户安全 {n}/{n}', 3, 3))
+  go('bound'); toast(wasChange ? t('邮箱已更换 · 新旧邮箱都收到安全通知') : t('绑定成功 · 账户安全 {n}/{n}', sec.have.length, 3))
 }
 const go = (m: Mode) => {
   mode.value = m; input.value = ''; code.value = ''; sent.value = false; mailErr.value = ''; codeErr.value = false
@@ -129,7 +129,7 @@ const init: Record<string, () => void> = {
   bindSent: () => { input.value = 'acepm2024@gmail.com'; sent.value = true; left.value = 58; code.value = '482916' },
   bindTaken: () => { input.value = 'used@gmail.com'; mailErr.value = t('该邮箱已绑定，请换一个邮箱') },
   bindCodeErr: () => { input.value = 'acepm2024@gmail.com'; sent.value = true; code.value = '482916'; codeErr.value = true },
-  bound: () => { secStep(3); toast(t('绑定成功 · 账户安全 {n}/{n}', 3, 3)) },
+  bound: () => { secStep(3); toast(t('绑定成功 · 账户安全 {n}/{n}', sec.have.length, 3)) },
   changeOld: () => { oldSent.value = true; left.value = 58; oldCode.value = '4829'; focus.value = 'old' },
   changeOldErr: () => { oldSent.value = true; oldCode.value = '000000'; oldErr.value = true },
   changeFilled: () => filled(),

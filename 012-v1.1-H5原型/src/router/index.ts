@@ -26,7 +26,7 @@ const routes = [
   { path: '/main/bindemail', component: () => import('@/views/main/bindemail.vue'), meta: { no: '013' } },
   { path: '/main/download', component: () => import('@/views/main/download.vue'), meta: { no: '020' } },
   { path: '/helpCenter', component: () => import('@/views/main/helpCenter.vue'), meta: { no: '019' } },
-  { path: '/main/notice', component: () => import('@/views/main/notice.vue'), meta: { no: '011' } },
+  { path: '/main/message', component: () => import('@/views/main/notice.vue'), meta: { no: '011' } },
   { path: '/main/announcement', component: () => import('@/views/main/announcement.vue'), meta: { no: '018' } },
   { path: '/main/rewardsCardPage', component: () => import('@/views/main/rewardCard.vue'), meta: { no: '017' } },
   { path: '/main/appeal', component: () => import('@/views/main/appeal.vue'), meta: { no: '015' } },
@@ -56,7 +56,9 @@ const routes = [
   // 12-11 补
   { path: '/sell/upiBan', component: () => import('@/views/sell/upiBan.vue'), meta: { no: '003-2' } },
   { path: '/main/guide', component: () => import('@/views/help/guide.vue'), meta: { no: '004-3' } },
-  { path: '/main/userNotice', component: () => import('@/views/help/userNotice.vue'), meta: { no: '004-4' } },
+  // 12-22：/main/notice 仍是用户须知（同线上），站内信用 /main/message（#1118）
+  { path: '/main/notice', component: () => import('@/views/help/userNotice.vue'), meta: { no: '004-4' } },
+  { path: '/main/userNotice', redirect: '/main/notice' },
   ...PAGES.filter((p) => !p.done).map((p) => ({ path: p.route, component: () => import('@/views/Placeholder.vue'), meta: { no: p.no } })),
   { path: '/:pathMatch(.*)*', component: () => import('@/views/Placeholder.vue'), meta: { no: '' } },
 ]

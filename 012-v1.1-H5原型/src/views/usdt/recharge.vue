@@ -1,6 +1,6 @@
 <!-- 023 USDT 买入（买入页 USDT 栏目，Figma 023 ⑰-1 ~ ⑰-3）。/usdt/recharge?s=
-     empty ⑰-1 还没填数量 / filled ⑰-2 填好数量 / low ⑰-2b 少于 100 / high ⑰-2c 超过单笔上限 / net ⑰-3 点买入 → 选转账网络
-     兑换器：你付（100 – 10,000 USDT）→ 你得（按最高汇率预计）；选网络后进 021 USDT 收银台（⑮-13），收银台里不能再改网络 -->
+     empty ⑰-1 还没填数量 / filled ⑰-2 填好数量 / low ⑰-2b 少于 100 / high ⑰-2c 超过单笔上限 / net ⑰-3 进页面先选转账网络 / netSwitch ⑰-3d 点「切换」/ netMaint 有网络维护中 / netAllMaint 全部维护 / netMin 数量不够某个网络的最低额（12-22）
+     兑换器：你付（100 – 10,000 USDT）→ 你得（按已选网络的汇率预计）；12-22（H5-R2-03）：进页先选网络，页内点「切换」可以换，点买入直接进 021 USDT 收银台（⑮-13），收银台里不能再改网络 -->
 <template>
   <div class="page">
     <StatusBar />
@@ -17,31 +17,37 @@
       <div class="hero col">
         <div class="row" style="gap:8px">
           <span class="tu">₮</span><span class="t14m cw grow">{{ t('用 USDT 买 ARB') }}</span>
-          <span class="rate n12">{{ t('最高 {n} USDT = {n} ARB', 1, TOP_RATE) }}</span>
+          <span class="rate n12">{{ t('{n} USDT = {n} ARB', 1, cur.rate) }}</span>
         </div>
         <div class="boxes col">
           <label class="bx col" :class="{ focus: focus || !!amt, err: !!err }">
-            <span class="t12 ch2">{{ t('你付（{n} – {n} USDT）', MIN, fmt(MAX)) }}</span>
+            <span class="t12 ch2">{{ t('你付（{n} – {n} USDT）', low, fmt(MAX)) }}</span>
             <span class="row" style="gap:8px">
               <input v-model="raw" class="inp grow" inputmode="decimal" :placeholder="t('请输入数量')" @focus="focus = true" @blur="focus = false" @input="onInput" />
               <span class="t14m cw">USDT</span>
             </span>
             <span v-if="err" class="row t12" style="gap:4px">
-              <VIcon name="alert" :size="14" color="#E5484D" /><span class="ered grow">{{ err === 'low' ? t('最少买入 {n} USDT', MIN) : t('单笔最多 {n} USDT', fmt(MAX)) }}</span>
-              <button class="t12m cgold" @click.prevent="setAmt(err === 'low' ? MIN : MAX)">{{ t('改为 {n}', fmt(err === 'low' ? MIN : MAX)) }}</button>
+              <VIcon name="alert" :size="14" color="#E5484D" /><span class="ered grow">{{ err === 'low' ? t('最少买入 {n} USDT', low) : t('单笔最多 {n} USDT', fmt(MAX)) }}</span>
+              <button class="t12m cgold" @click.prevent="setAmt(err === 'low' ? low : MAX)">{{ t('改为 {n}', fmt(err === 'low' ? low : MAX)) }}</button>
             </span>
           </label>
           <div class="bx bx2 col">
             <span class="swap"><VIcon name="exchange-down" :size="22" /></span>
-            <span class="t12 ch2">{{ t('你得（预计，按最高汇率）') }}</span>
+            <span class="t12 ch2">{{ t('你得（预计）') }}</span>
             <span class="row" style="gap:8px">
               <img :src="arcoin" class="coin" alt="" />
-              <span class="get grow" :class="{ gray: !amt || err }">{{ err ? '—' : fmt(amt * TOP_RATE) }}</span>
+              <span class="get grow" :class="{ gray: !amt || err }">{{ err ? '—' : fmt(amt * cur.rate) }}</span>
               <span class="t14m cw">ARB</span>
             </span>
           </div>
         </div>
-        <span class="t12 ch2">{{ t('不同网络汇率不同，点买入后选网络，以实际到手为准') }}</span>
+        <!-- 12-22（H5-R2-03）：已选网络 +「切换」；后台只开一个网络时没有「切换」 -->
+        <button class="nr row" @click="allMaint ? tipAll() : (sheet = true)">
+          <img v-if="!allMaint" :src="cur.icon === 'bnb' ? bnb : trx" class="nr-i" alt="" />
+          <span class="col grow" style="gap:2px;text-align:left;min-width:0"><span class="t12 ch2">{{ t('转账网络') }}</span><span class="t14m cw ellipsis">{{ allMaint ? t('维护中') : cur.name + ' · ' + t(cur.chain) }}</span></span>
+          <span v-if="!allMaint && NETS.length > 1" class="row t12m cgold nowrap" style="gap:2px">{{ t('切换') }}<VIcon name="chevron-right" :size="14" color="#FFC40B" /></span>
+        </button>
+        <span class="t12 ch2">{{ t('汇率按已选的网络算，实际到手以收银台为准') }}</span>
       </div>
 
       <!-- 教程入口 -->
@@ -74,18 +80,21 @@
     </div>
 
     <div class="bottom">
-      <VButton :variant="ok ? 'primary' : 'disabled'" block :glow="ok" @click="ok && (sheet = true)">{{ ok ? t('买入 {n} USDT', fmt(amt)) : t('买入') }}</VButton>
+      <VButton :variant="ok ? 'primary' : 'disabled'" block :glow="ok" @click="ok && buy()">{{ ok ? t('买入 {n} USDT', fmt(amt)) : t('买入') }}</VButton>
     </div>
 
-    <!-- ⑰-3 选择转账网络 -->
+    <!-- ⑰-3 选择转账网络：进页自动弹（默认选中上次买入成功的），页内「切换」再打开；点遮罩 = 用已选中的 -->
     <BottomSheet :show="sheet" handle :closable="false" pad="10px 20px 28px" :gap="12" @close="sheet = false">
-      <div class="col" style="gap:4px;flex:none"><span class="t16b">{{ t('选择转账网络') }}</span><span class="t12 c2">{{ t('每个网络汇率不同，按实际到手数量选；进入收银台后不能再改') }}</span></div>
+      <div class="col" style="gap:4px;flex:none"><span class="t16b">{{ t('选择转账网络') }}</span><span class="t12 c2">{{ t('每个网络汇率不同，选好后还能切换，进入收银台后不能改') }}</span></div>
       <div class="warn t12m">{{ t('要和你转出 USDT 的钱包选的网络一致，选错资产找不回') }}</div>
-      <button v-for="n in NETS" :key="n.k" class="nw row" @click="pick(n.k)">
+      <!-- 12-22：维护中的置灰；默认标出上次用的网络 -->
+      <button v-for="n in NETS" :key="n.k" class="nw row" :class="{ on: n.k === cur.k, off: maint.includes(n.k) || less(n) }" @click="pick(n.k)">
         <img :src="n.icon === 'bnb' ? bnb : trx" class="net" alt="" />
-        <span class="col grow" style="gap:2px;text-align:left;min-width:0"><span class="t14m">{{ n.name }}</span><span class="t12 c3">{{ t(n.chain) }}</span><span class="t12 c3">{{ t('{n} USDT = {n} ARB', 1, n.rate) }}</span></span>
-        <span class="t12m cbt">{{ t('实际到手 {n} ARB', fmt(amt * n.rate)) }}</span>
-        <VIcon name="chevron-right" :size="16" color="#9EA4AC" />
+        <span class="col grow" style="gap:2px;text-align:left;min-width:0"><span class="t14m" style="white-space:nowrap">{{ n.name }}</span><span class="row" style="gap:6px"><span class="t12 c3">{{ t(n.chain) }}</span><VTag v-if="n.k === LAST_NET && !maint.includes(n.k) && !less(n)" tone="neutral">{{ t('上次使用') }}</VTag></span><span class="t12 c3">{{ t('{n} USDT = {n} ARB', 1, n.rate) }}</span></span>
+        <span v-if="maint.includes(n.k)" class="t12m c3">{{ t('维护中') }}</span>
+        <span v-else-if="less(n)" class="t12m c3 nowrap">{{ t('最少 {n} USDT', minOf(n)) }}</span>
+        <span v-else-if="amt" class="t12m cbt">{{ t('预计到手 {n} ARB', fmt(amt * n.rate)) }}</span>
+        <VIcon v-if="n.k === cur.k" name="check" :size="18" color="#A87A00" /><VIcon v-else-if="!maint.includes(n.k) && !less(n)" name="chevron-right" :size="16" color="#9EA4AC" />
       </button>
     </BottomSheet>
     <!-- 12-11 统一拦截弹框（I #11，配置 proto/blocks.ts） -->
@@ -102,17 +111,19 @@ import StatusBar from '@/components/v11/StatusBar.vue'
 import NavBar from '@/components/v11/NavBar.vue'
 import VIcon from '@/components/v11/VIcon.vue'
 import VButton from '@/components/v11/VButton.vue'
+import VTag from '@/components/v11/VTag.vue'
 import BottomSheet from '@/components/v11/BottomSheet.vue'
 import arcoin from '@/assets/svg/arcoin.svg'
 import trx from '@/assets/svg/trx.svg'
 import bnb from '@/assets/svg/bnb.svg'
-import { MIN, MAX, NETS, TOP_RATE, ST, RECENT } from '@/mock/usdt'
+import { LAST_NET, MIN, MAX, NETS, TOP_RATE, ST, RECENT } from '@/mock/usdt'
 import { t } from '@/proto/i18n'
 import { fmt } from '@/proto/fmt'
 import { nav, toast } from '@/proto/store'
 
 const router = useRouter()
-const s = (useRoute().query.s as string) || 'empty'
+const q0 = (useRoute().query.s as string) || ''
+const s = q0 || 'net' // 平时进来 = 先选网络；?s=empty 直接看选好以后的页面
 const blk = ref(BLOCKS[s] && !nav.back ? s : '')
 const CHANNELS = [
   { k: 'UPI', sub: '+5%', to: '/home/buy?s=upi' }, { k: 'OTP-UPI', sub: '+3%', to: '/home/buy' },
@@ -123,22 +134,37 @@ const NOTES: [string, ...(string | number)[]][] = [
   ['到账数量要不低于 {n} USDT，否则无法处理，也不能退款', MIN],
   ['ARB 汇率高于市场价，买入后可以溢价 {n}% 卖出赚差价', 2],
 ]
-const INIT: Record<string, string> = { filled: '100', net: '100', low: '50', high: '12000' }
+const INIT: Record<string, string> = { filled: '100', netSwitch: '100', netMin: '100', netMaint: '100', netAllMaint: '100', low: '50', high: '12000' }
 const raw = ref(INIT[s] || '')
 const focus = ref(false)
-const sheet = ref(s === 'net' && !nav.back)
+const sheet = ref(['net', 'netSwitch', 'netMaint', 'netMin'].includes(s) && !nav.back)
+// 维护中的网络（后端按网络返回）；全部维护 → 进页不弹，只提示
+const maint = s === 'netMaint' ? ['BEP20'] : s === 'netAllMaint' ? NETS.map((n) => n.k) : []
+// 12-22（P1-R24）：数量不够这个网络最低额的置灰（最低额后台按网络下发，150 是示意）
+const minOf = (n: { k: string; min: number }) => (s === 'netMin' && n.k === 'BEP20' ? 150 : n.min)
+const less = (n: { k: string; min: number }) => !!amt.value && amt.value < minOf(n)
+const dft = maint.includes(LAST_NET) ? NETS.find((n) => !maint.includes(n.k))?.k : LAST_NET
+const allMaint = maint.length === NETS.length
+const net = ref(dft || LAST_NET)
+const cur = computed(() => NETS.find((n) => n.k === net.value)!)
+const low = computed(() => minOf(cur.value)) // 最低额跟着已选网络走
+const tipAll = () => toast(t('暂时无法买入，请稍后再试'), false)
+if (allMaint && !nav.back) setTimeout(tipAll, 100)
 const amt = computed(() => Number(raw.value.replace(/,/g, '')) || 0)
-const err = computed(() => (!amt.value ? '' : amt.value < MIN ? 'low' : amt.value > MAX ? 'high' : ''))
+const err = computed(() => (!amt.value ? '' : amt.value < low.value ? 'low' : amt.value > MAX ? 'high' : ''))
 const ok = computed(() => !!amt.value && !err.value)
 const onInput = () => { raw.value = raw.value.replace(/[^\d.]/g, '').replace(/^(\d*\.?\d{0,2}).*$/, '$1') }
 const setAmt = (n: number) => (raw.value = String(n))
-function pick(net: string) {
-  sheet.value = false
-  router.push({ path: '/order/cashier', query: { s: 'usdt', net } })
+function pick(k: string) {
+  if (maint.includes(k)) return toast(t('这个网络维护中，请选别的网络'), false)
+  const n = NETS.find((x) => x.k === k)!
+  if (less(n)) return toast(t('这个网络最少买 {n} USDT，请换网络或增加数量', minOf(n)), false)
+  net.value = k; sheet.value = false
 }
+const buy = () => (allMaint ? tipAll() : router.push({ path: '/order/cashier', query: { s: 'usdt', net: net.value } }))
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .page { min-height: 100vh; display: flex; flex-direction: column; }
 .content { padding: 8px 16px 24px; gap: 12px; flex: 1; }
 .ch { flex: 1; height: 52px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--border); align-items: center; justify-content: center; gap: 2px; }
@@ -160,6 +186,9 @@ function pick(net: string) {
 .coin { width: 26px; height: 26px; flex: none; }
 .get { font-family: var(--font-num); font-size: 30px; line-height: 36px; font-weight: 700; color: var(--brand); }
 .get.gray { color: var(--text-on-hero-2); }
+.nr { width: 100%; padding: 10px 12px; gap: 10px; border-radius: 12px; background: var(--bg-hero-raised); }
+.nr-i { width: 28px; height: 28px; flex: none; }
+.nowrap { white-space: nowrap; }
 .tut { padding: 12px 16px; gap: 12px; }
 .tu-ic { width: 36px; height: 36px; border-radius: 18px; background: var(--brand-tint); display: flex; align-items: center; justify-content: center; flex: none; }
 .nt { padding: 16px; gap: 10px; }
@@ -169,5 +198,7 @@ function pick(net: string) {
 .s-pending { color: var(--pending); } .s-info { color: var(--info); } .s-success { color: var(--success); } .s-gray { color: var(--text-tertiary); } .s-danger { color: var(--danger); }
 .bottom { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--border); padding: 12px 16px 28px; z-index: 10; }
 .warn { padding: 8px 12px; border-radius: 12px; background: var(--danger-tint); color: var(--danger); flex: none; }
+.nw.on { box-shadow: inset 0 0 0 1.5px var(--brand); background: var(--brand-tint); }
+.nw.off { background: var(--bg-subtle); .net { opacity: .45; } .t14m { color: var(--text-tertiary); } }
 .nw { padding: 14px 16px; gap: 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--border); flex: none; }
 </style>

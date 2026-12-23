@@ -1,11 +1,11 @@
 <!-- 001 首页 · 交易台（Figma ARWallet-gold-ui / 001 首页）
      状态（?s=）：buy ① / sell ①b / grab ①d / grabPay ①q / grabNone ①q-2 没有绑定过收款方式 / grabAll ①q-3 付款账户列表滑到底 / resell / resellApp 点「重新卖出」先连 OTP / payLogin ①x / reOtp ①j / reOtp2 ①j-2 / reOtp3 ①j-3
-                 reAppInstall ①k / reAppLogin ①l / reAppFail 唤醒失败 / empty ⑪-空 / notice ①p / noGrab 没有抢单资格
+                 autoRe ①u / reAppInstall ①k / reAppLogin ①l / reAppFail 唤醒失败 / empty ⑪-空 / notice ①p / noGrab 没有抢单资格
                  扫码：APP 进 /scan（⑱-1），H5 进 /scan/id?s=h5（⑱-13） -->
 <template>
   <div class="page">
     <StatusBar />
-    <NavBar :bell="unread" @scan="go(scanTo())" @bell="go('/main/notice')" @refresh="toast(t('已刷新'))" />
+    <NavBar :bell="unread" @scan="go(scanTo())" @bell="go('/main/message')" @refresh="toast(t('已刷新'))" />
 
     <div class="content col">
       <!-- 顶部提醒位（12-16 K1-002）：只显示平台公告，取 018 列表第一条（按后台排序值），一直显示到后台下架；没有公告不显示 -->
@@ -30,7 +30,7 @@
 
         <!-- 买入态。12-16（K1-007）：没有抢单资格的会员（后台按会员类型 / 等级 / 栏目控制）不显示「开始智能抢单」，只留「去买入」 -->
         <div v-if="mode === 'buy'" class="row ops">
-          <VButton v-if="!noGrab" class="grow" glow @click="guide('buy') || (sheet = 'grab')">{{ t('开始智能抢单') }}</VButton>
+          <VButton v-if="!noGrab" class="grow" glow @click="guide('buy') || startGrab()">{{ t('开始智能抢单') }}</VButton>
           <VButton :variant="noGrab ? 'primary' : 'onhero'" :class="{ grow: noGrab, gb: !noGrab }" @click="guide('buy') || go('/home/buy' + (noGrab ? '?s=noGrab' : ''))">{{ t('去买入') }}</VButton>
         </div>
 
@@ -45,11 +45,11 @@
       <SectionHeader :more="t('全部订单')" @more="go('/order')">{{ t('待你处理') }} ({{ empty ? 0 : buyList.length + sellList.length }})</SectionHeader>
       <div v-if="empty"><StateView :title="t('没有待处理的订单')" :desc="t('买入或卖出后，需要你处理的订单会显示在这里')" /></div>
       <template v-else>
-        <div class="row" style="gap:6px"><span class="t12m c2">{{ t('买入订单') }}</span><span class="t12 c3">{{ t('{n} 笔 · 都需要你处理', buyList.length) }}</span></div>
+        <div class="row" style="gap:6px"><span class="t12m c2">{{ t('买入订单') }}</span><span class="t12 c3">{{ buyIdle ? t('{n} 笔 · 需你处理 {n} · 无需操作 {n}', buyList.length, buyList.length - buyIdle, buyIdle) : t('{n} 笔 · 都需要你处理', buyList.length) }}</span></div>
         <div class="card">
           <template v-for="(o, i) in buyList" :key="o.id">
             <div v-if="i" class="divider" />
-            <OrderRow type="buy" :amount="o.amount" :sub="t(o.sub[0], o.sub[1])" :tag="{ tone: o.tag[0], text: t(o.tag[1]) }" :expanded="o.open" :countdown="o.countdown" :direct="o.countdown !== undefined"
+            <OrderRow type="buy" :amount="o.amount" :sub="t(...o.sub)" :tag="{ tone: o.tag[0], text: t(o.tag[1]) }" :expanded="o.open" :countdown="o.countdown" :direct="o.countdown !== undefined"
               :action="o.action && { variant: o.action[0], text: t(o.action[1]) }" @action="go(o.action![2])" />
           </template>
         </div>
@@ -90,7 +90,7 @@
       </div>
     </div>
 
-    <TabBar active="home" />
+    <TabBar active="home" :order-badge="empty ? 0 : buyList.length + sellList.length" />
 
     <!-- ①d 开始智能抢单 -->
     <GrabSheet :show="sheet === 'grab'" next :blurred="s === 'grabMore'" :custom="s === 'grabCustom'" @close="sheet = ''" @confirm="payStep = 'pick'" />
@@ -101,10 +101,10 @@
     <BlockHost v-model="blk" />
 
     <!-- ①j 卖单重连收款账户（OTP）：点「重连 OTP」自动发短信；①u 进页自动弹时不发，点「发送验证码」才发（12-16 K1-013） -->
-    <OtpConnectSheet :show="sheet === 'otp'" :desc="otpDesc" :init="otpInit.code" :init-left="otpInit.left" :unsent="otpInit.unsent" @close="sheet = ''" @sent="otpInit.unsent = false" @done="otpDone" />
+    <OtpConnectSheet :show="sheet === 'otp'" :desc="otpDesc" :init="otpInit.code" :init-left="otpInit.left" :unsent="otpInit.unsent" :tip="tip" @close="sheet = ''" @sent="otpInit.unsent = false" @done="otpDone" />
 
     <!-- 卖单重连 APP（12-17 统一用 AppConnectSheet） -->
-    <AppConnectSheet :show="sheet === 'app'" :upi="appOrder?.upi || 'rahul.k@ybl'" @close="sheet = ''" @done="appDone" />
+    <AppConnectSheet :show="sheet === 'app'" :upi="appOrder?.upi || 'rahul.k@ybl'" :tip="tip" @close="sheet = ''" @done="appDone" />
 
     <!-- ①p 平台公告弹窗 -->
     <CenterDialog :show="sheet === 'notice'" @close="sheet = ''">
@@ -148,6 +148,7 @@ import { grabPref, grabRun } from '@/proto/grab'
 import { otpPhone, otpText } from '@/proto/otpText'
 import { goVia, nav, scanTo, toast } from '@/proto/store'
 import { asset, phone, buyOrders, sellOrders, type SellOrder } from '@/mock/home'
+import { leftOf } from '@/mock/sell'
 import { faqs } from '@/mock/faq'
 
 const route = useRoute(); const router = useRouter()
@@ -158,6 +159,9 @@ const go = (p: string) => goVia(router, p)
 const firstTime = ref(s === 'firstGuide')
 const guide = (k: 'buy' | 'sell') => { if (!firstTime.value) return false; firstTime.value = false; toast(k === 'buy' ? t('第一次买入：先看买入指引（线上指引页）') : t('第一次卖出：先看卖出指引（线上指引页）')); return true }
 
+// 12-22：匹配中离开过，再点「开始智能抢单」直接回匹配页，不弹抢单弹层
+const startGrab = () => { if (grabRun.t0) router.push('/grab'); else sheet.value = 'grab' }
+
 // ---- 状态 ----
 const SELL_STATES = ['sell', 'resell', 'resellApp']
 const payStep = ref('')
@@ -166,7 +170,9 @@ const empty = s === 'empty'
 const noGrab = s === 'noGrab'
 const sheet = ref('')
 const buyList = buyOrders
-const sellList = reactive(sellOrders.map((o) => (s === 'resellApp' && o.resell ? { ...o, proto: 'APP' as const, upi: 'rahul.k@ybl' } : { ...o })))
+const buyIdle = buyOrders.filter((o) => !o.action).length // 只需等待、没有按钮的
+// autoRe：演示同一个账户有 2 笔匹配超时（12-22 R03）
+const sellList = reactive(sellOrders.map((o) => (s === 'autoRe' && ['s1', 's3'].includes(o.id) ? { ...o, upi: sellOrders[0].upi, resell: true, tag: ['neutral', '匹配超时'] as SellOrder['tag'] } : s === 'resellApp' && o.resell ? { ...o, proto: 'APP' as const, upi: 'rahul.k@ybl' } : { ...o })))
 // 断连 N：匹配超时的也是断连，一起算（12-16 23:10）
 const discCount = computed(() => sellList.filter((o) => o.disconnected).length)
 // 需你处理 = 收款账户断连的母单（含匹配超时）
@@ -180,14 +186,19 @@ const faqCat = ref('新手问题'); const faqOpen = ref(0)
 // ---- OTP 重连（①j / ①u）----
 const otpOrder = ref<SellOrder>(sellList[0])
 const otpInit = reactive({ code: '', left: 60, unsent: false })
-const openOtp = (o: SellOrder, init: Partial<typeof otpInit> = {}) => { otpOrder.value = o; Object.assign(otpInit, { code: '', left: 60, unsent: false }, init); sheet.value = 'otp' }
+const openOtp = (o: SellOrder, init: Partial<typeof otpInit> = {}) => { otpOrder.value = o; Object.assign(otpInit, { code: '', left: 60, unsent: false }, init); autoPop.value = autoPop.value && !!init.unsent; sheet.value = 'otp' }
 const otpDesc = computed(() => otpText(otpOrder.value.upi || 'rahul.k@ybl', otpPhone(otpOrder.value.upi, phone), otpInit.unsent ? 'unsent' : 'sent'))
 // 连上：匹配超时的直接重新匹配（还是这笔卖单），其他只是恢复连接
+// 12-22 R03：同一收款账户下匹配超时的卖单一起重新匹配
+const resumeOf = (o?: SellOrder | null) => (o ? sellList.filter((x) => x.upi === o.upi && x.resell) : [])
 const connected = (o: SellOrder) => {
-  o.disconnected = false
-  if (o.resell) { o.resell = false; o.tag = ['info', '匹配中']; return toast(t('已重新卖出，正在匹配买家')) }
-  toast(t('连接成功'))
+  const n = resumeOf(o).length
+  sellList.filter((x) => x.upi === o.upi && x.disconnected).forEach((x) => { x.disconnected = false; if (x.resell) { x.resell = false; x.tag = ['info', '匹配中'] } })
+  toast(n > 1 ? t('{n} 笔卖单已重新卖出，正在匹配买家', n) : n ? t('已重新卖出，正在匹配买家') : t('连接成功'))
 }
+// 弹窗里写清会继续卖出几笔、多少：自动弹的有 1 笔就写，自己点的超过 1 笔才写
+const autoPop = ref(false)
+const tip = computed(() => { const r = resumeOf(sheet.value === 'app' ? appOrder.value : otpOrder.value); return r.length > (autoPop.value ? 0 : 1) ? t('连上后，{n} 笔匹配超时的卖单会继续卖出，共 {n} ARB', r.length, fmt(leftOf(r))) : '' })
 const otpDone = () => {
   sheet.value = ''; connected(otpOrder.value)
 }
@@ -225,7 +236,8 @@ const init: Record<string, () => void> = {
   reAppLogin: () => { appOrder.value = sellList[4]; sheet.value = 'app' },
   reAppFail: () => { appOrder.value = sellList[4]; sheet.value = 'app' },
   notice: () => (sheet.value = 'notice'),
-  // autoRe 首页自动弹重连：12-19 C07 改同线上，首页不自动弹（断连卖单在行内重连）
+  // ①u 首页自动弹重连（12-22 加回，同线上）：排在公告、未完成订单后面；只弹第一笔，返回不重弹，不自动发短信
+  autoRe: () => { autoPop.value = true; openOtp(sellList[0], { unsent: true }) },
   firstGuide: () => {},
 }
 if (!nav.back) init[s]?.()

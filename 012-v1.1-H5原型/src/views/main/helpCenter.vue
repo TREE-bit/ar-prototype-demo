@@ -53,6 +53,8 @@
     <!-- ⑬-3 / ⑬-6 / ⑬-8 提交资料 -->
     <template v-else-if="v === 'form'">
       <div class="content col">
+        <!-- 12-22（H5-R2-15，同线上 #1169）：驳回后重新提交，文字带出，附件要重新上传 -->
+        <div v-if="re" class="rt row t12"><VIcon name="info" :size="14" />{{ t('文字已带出上次填的，图片、视频、PDF 需要重新上传') }}</div>
         <!-- 12-16（K3-281）：没登录 → 多填一项注册手机号 -->
         <div v-if="guest" class="card col box f16">
           <span class="t16b">{{ t('注册手机号') }}</span>
@@ -153,17 +155,17 @@
     <!-- ⑬-4 提交成功 -->
     <CenterDialog :show="sheet === 'done'" @close="sheet = ''">
       <span class="dic ok"><VIcon name="check-circle" :size="26" color="#17A05A" /></span>
-      <div class="col" style="gap:4px;align-items:center"><span class="t16b">{{ t('工单已提交') }}</span><span class="t12 c2 center">{{ t('客服通常 {n} 分钟内处理，结果会发到消息中心', 120) }}</span></div>
+      <div class="col" style="gap:4px;align-items:center"><span class="t16b">{{ t('工单已提交') }}</span><span class="t12 c2 center">{{ t('客服通常 {n} 分钟内处理，结果可以在工单进度查看', 120) }}</span></div>
       <VButton block glow @click="sheet = ''; go(guest ? 'query' : 'progress')">{{ t('查看工单进度') }}</VButton>
       <button class="t12m c2" @click="sheet = ''">{{ t('知道了') }}</button>
     </CenterDialog>
 
     <!-- ⑬-10 工单有结果 · 站内信推送 -->
     <Transition name="drop">
-      <button v-if="push" class="push col" @click="push = false">
+      <button v-if="push" class="push col" @click="push = false; $router.push('/main/message?s=ticket')">
         <span class="row t12 c2" style="gap:6px"><span class="ar n12">AR</span><b class="t12m">AR Wallet</b><span class="grow" /><span class="c3">{{ t('现在') }}</span></span>
         <span class="t14m">{{ t('客服 · 工单结果通知') }}</span>
-        <span class="t12 c2 ellipsis">{{ t('你的「我的 UPI ID 已被封禁」工单已处理：已解除禁用，点开查看详情。') }}</span>
+        <span class="t12 c2 ellipsis">{{ t('你的「我的 UPI ID 已被封禁」工单已处理：已解除禁用。') }}</span>
       </button>
     </Transition>
   </div>
@@ -199,7 +201,7 @@ import { toast } from '@/proto/store'
 const route = useRoute(); const router = useRouter()
 const qy = route.query as Record<string, string>
 const s = qy.s || 'home'
-const VIEW: Record<string, string> = { home: 'home', homeNone: 'home', done: 'home', order: 'order', form: 'form', guest: 'home', guestForm: 'form', progress: 'progress', progressEmpty: 'progress', push: 'progress', query: 'query' }
+const VIEW: Record<string, string> = { home: 'home', homeNone: 'home', done: 'home', order: 'order', form: 'form', formRe: 'form', guest: 'home', guestForm: 'form', progress: 'progress', progressEmpty: 'progress', push: 'progress', query: 'query' }
 const v = VIEW[s] || 'home'
 const q = +(qy.q || (s === 'guestForm' ? 6 : 1))
 const guest = !!qy.guest || s === 'guest' || s === 'guestForm'
@@ -246,7 +248,8 @@ const pick = (i: number) => {
 
 const IMG_T = P.rel ? '图片 · 付款截图' : q === 6 ? '图片 · 被封禁提示截图' : '图片 · 问题截图'
 const IMG_D = P.rel ? 'UPI APP 付款成功页截图，最多 {n} 张，每张 ≤ {n} MB' : q === 6 ? 'UPI APP 里提示被封禁的页面截图，最多 {n} 张，每张 ≤ {n} MB' : '出现问题的页面截图，最多 {n} 张，每张 ≤ {n} MB'
-const f = rx({ phone: s === 'guestForm' ? '9876543210' : '', utr: '', upi: '', desc: '', pwd: '', imgs: (P.rel ? [M_PAY] : []) as string[], video: !!P.rel, pdf: !!P.rel })
+const re = !!qy.re || s === 'formRe'
+const f = rx({ phone: s === 'guestForm' ? '9876543210' : '', utr: re && has('utr') ? '324567890123' : '', upi: '', desc: re ? 'Paid at 14:10, not received yet' : '', pwd: '', imgs: (P.rel && !re ? [M_PAY] : []) as string[], video: !!P.rel && !re, pdf: !!P.rel && !re })
 const canSubmit = computed(() => !!f.imgs.length && (!guest || f.phone.length === 10))
 const submit = () => {
   if (!canSubmit.value) return
@@ -306,4 +309,5 @@ const qp = ref('98765 43210'); const qc = ref(s === 'query' ? '482916' : '')
 .push { position: fixed; left: 8px; right: 8px; top: 30px; z-index: 60; padding: 14px; gap: 4px; border-radius: 20px; background: rgba(255, 255, 255, .96); box-shadow: var(--shadow-float); text-align: left; max-width: 374px; margin: 0 auto; }
 .ar { width: 20px; height: 20px; border-radius: 6px; background: var(--brand); color: var(--text-primary); font-weight: 500; font-size: 11px; display: flex; align-items: center; justify-content: center; }
 .drop-enter-active, .drop-leave-active { transition: transform .3s, opacity .3s; } .drop-enter-from, .drop-leave-to { transform: translateY(-120%); opacity: 0; }
+.rt { padding: 10px 12px; gap: 6px; border-radius: 12px; background: var(--brand-tint); color: var(--brand-text); }
 </style>

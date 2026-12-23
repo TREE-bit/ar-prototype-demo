@@ -22,7 +22,7 @@
             <span class="grow" /><span class="t14m ch2">ARB</span>
           </label>
           <div class="line" :class="{ err: amountErr }" />
-          <span class="t12" :class="amountErr ? 'cdanger' : 'ch2'">{{ amountErr || (card ? t('收款账户用默认账户，不能更换') : t('{n} ARB = {n} INR · 只能卖 {n} 的整数倍', 1, 1, 100)) }}</span>
+          <span class="t12" :class="amountErr ? 'cdanger' : 'ch2'">{{ amountErr || (card ? t('收款账户是激活这张卡时用的账户，不能更换') : t('{n} ARB = {n} INR · 只能卖 {n} 的整数倍', 1, 1, 100)) }}</span>
         </div>
         <!-- 比例滑杆 -->
         <div v-if="!card" class="sl" :class="{ dim: blocked }">
@@ -69,7 +69,7 @@
         <!-- 卖单行同 005 我卖出的（12-12：APP 断连给「重连 APP」） -->
         <div v-for="o in orders" :key="o.id" class="card"><SellRow :o="o" @open="go(`/sell/details?s=${o.detail}`)" @act="rowAct(o)" /></div>
       </div>
-      <div class="row t12 c3" style="justify-content:center;gap:4px">{{ t('卖出遇到问题？') }}<button class="row t12m cbt" style="gap:2px" @click="go('/helpCenter')">{{ t('联系客服') }}<VIcon name="chevron-right" :size="14" /></button></div>
+      <div class="row t12 c3" style="justify-content:center;gap:4px">{{ t('卖出遇到问题？') }}<button class="row t12m cbt" style="gap:2px" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}<VIcon name="chevron-right" :size="14" /></button></div>
     </div>
 
     <!-- 底部固定栏 -->
@@ -151,14 +151,14 @@
 
     <!-- 12-12：卖出不输支付密码（跟线上，后端 /sell 没有支付密码字段），原 ③x 已归档 -->
     <!-- ③e 连接收款账户（OTP）/ ③z 卖单重连 OTP -->
-    <OtpConnectSheet :show="sheet === 'otp' || sheet === 'reOtp'" :desc="otpDesc" :init="otpInit.code" :init-err="otpInit.err" :init-left="otpInit.left" :pass="otpPassBank" :init-pass="otpInit.pass" :unsent="otpInit.unsent" @sent="otpInit.unsent = false" @close="sheet = ''" @done="otpDone" />
+    <OtpConnectSheet :show="sheet === 'otp' || sheet === 'reOtp'" :desc="otpDesc" :init="otpInit.code" :init-err="otpInit.err" :init-left="otpInit.left" :pass="otpPassBank" :init-pass="otpInit.pass" :unsent="otpInit.unsent" :tip="sheet === 'reOtp' ? tip : ''" @sent="otpInit.unsent = false" @close="sheet = ''" @done="otpDone" />
     <!-- 12-11 统一拦截弹框（I #11，配置 proto/blocks.ts） -->
     <BlockHost v-model="blk" @action="blkAct" />
     <!-- APP 断连（12-17 统一）：③e-4 起 = 点「确认卖出」时所选账户断连，可以换账户；卖单行「重连 APP」「重新卖出」不能换 -->
     <AppConnectSheet :show="sheet === 'app'" swap :upi="cur.upi" :bank="bankNm" @close="sheet = ''" @swap="openAcc()" @done="cur.ok = true; sheet = ''; finish()" />
     <!-- ③ad 新 APP 账户第一次卖出：发到会员注册手机号（不是银行的），10014；每个 UPI 只验一次（12-17 19:02 恢复） -->
     <OtpConnectSheet :show="sheet === 'first'" :title="t('确认是你本人')" :desc="t('这个收款账户第一次卖出，为了你的资金安全，请输入注册手机 {n}****{n} 收到的验证码，填满 {n} 位自动确认', 98, 3210, 6)" :init-left="60" @close="sheet = ''" @done="firstSell = false; finish()" />
-    <AppConnectSheet :show="sheet === 'reApp'" :upi="actRow?.upi" @close="sheet = ''" @done="rowDone" />
+    <AppConnectSheet :show="sheet === 'reApp'" :upi="actRow?.upi" :tip="tip" @close="sheet = ''" @done="rowDone" />
   </div>
 </template>
 
@@ -189,7 +189,7 @@ import { t } from '@/proto/i18n'
 import { otpPhone, otpText } from '@/proto/otpText'
 import { fmt } from '@/proto/fmt'
 import { nav, toast } from '@/proto/store'
-import { available, MAX_ONE, accs as allAccs, accTotal, sellRows, reconnected, isResell, notices, splits, type SellMom } from '@/mock/sell'
+import { available, MAX_ONE, accs as allAccs, accTotal, sellRows, autoReRows, reconnectAll, resumable, leftOf, isResell, notices, splits, type SellMom } from '@/mock/sell'
 
 const route = useRoute(); const router = useRouter()
 const s = (route.query.s as string) || 'default'
@@ -200,17 +200,20 @@ const bal = s === 'overLimit' ? 86224.26 : available
 const back = sellPick.draft; const picked = sellPick.acc; sellPick.draft = sellPick.acc = null // 从收款账户列表回来
 const accs = reactive(s === 'noAcc' ? [] : allAccs.filter((a) => a.id !== 'a11' || s === 'otpPass').map((a) => ({ ...a, ok: /^appLogin/.test(s) && a.id === 'a1' ? false : a.ok })))
 const blocked = s === 'noPin' ? 'pin' : !accs.length ? 'acc' : ''
-const orders = ['noOrders', 'noAcc', 'noPin'].includes(s) ? [] : reactive(sellRows(s === 'resellApp'))
+const orders = ['noOrders', 'noAcc', 'noPin'].includes(s) ? [] : reactive(s === 'autoRe' ? autoReRows() : sellRows(s === 'resellApp'))
 // 卖单行操作：一次只有 1 个按钮（mock/sell.ts sellAct）；「重新卖出」和「重连」都先按协议连接收款账户（12-16 23:10）
 const actRow = ref<SellMom>()
-const rowAct = (o: SellMom) => { actRow.value = o; if (o.off === 'OTP') openOtp('order'); else sheet.value = 'reApp' }
-const rowDone = () => { sheet.value = ''; toast(t(reconnected(actRow.value))) }
+const rowAct = (o: SellMom) => { autoPop.value = false; actRow.value = o; if (o.off === 'OTP') openOtp('order'); else sheet.value = 'reApp' }
+// 12-22 R03：重连后同一账户的匹配超时卖单一起恢复；自动弹的有 1 笔就写明，自己点的超过 1 笔才写
+const autoPop = ref(false)
+const tip = computed(() => { const r = resumable(orders, actRow.value?.upi); return r.length > (autoPop.value ? 0 : 1) ? t('连上后，{n} 笔匹配超时的卖单会继续卖出，共 {n} ARB', r.length, fmt(leftOf(r))) : '' })
+const rowDone = () => { sheet.value = ''; toast(t(...reconnectAll(orders, actRow.value))) }
 const autoTrade = s === 'autoTrade'
 
 // 卖出数量：默认最大整百，100 的整数倍，单笔上限 50,000
 // 12-12（PRD 确认）：默认值 = 可用余额向下取整百和单笔上限中小的那个
 const amount = ref(s === 'over' ? 40000 : s === 'overLimit' ? 60000 : Math.min(Math.floor(bal / 100) * 100, MAX_ONE))
-// 奖励卡卖出：数量锁定为卡面金额，收款账户锁定为默认账户（12-16 K1-339）
+// 奖励卡卖出：数量锁定为卡面金额，收款账户锁定为激活这张卡时绑定的账户（12-22 P1-R33）
 const CARD = 500
 const card = ref(false)
 const focused = ref(false)
@@ -318,7 +321,7 @@ const init: Record<string, () => void> = {
   firstSmsSendFail: () => openFirst(),
   appLoginInstall: () => (sheet.value = 'app'),
   // 进卖出页发现进行中的卖单断连，自动弹第一笔，不自动发短信（12-17 13:35 恢复）
-  autoRe: () => { actRow.value = orders.find((o) => o.off); openOtp('order', { unsent: true }) },
+  autoRe: () => { autoPop.value = true; actRow.value = orders.find((o) => o.off); openOtp('order', { unsent: true }) },
   reOtp: () => openOtp('order', { code: '4829', left: 48 }),
   resell: () => rowAct(orders.find((o) => isResell(o))!),
   resellApp: () => rowAct(orders.find((o) => isResell(o))!),

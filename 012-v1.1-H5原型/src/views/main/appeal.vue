@@ -1,5 +1,5 @@
 <!-- 015 我的申诉（Figma 015 ⑨-1 ~ ⑨-4、⑨-10 ~ ⑨-14）。/main/appeal?s=
-     all ⑨-1 全部 / sell ⑨-2 卖出 / buy ⑨-2b 买入 / endedOnly ⑨-3 只有已结束 / empty ⑨-4 还没有申诉记录
+     all ⑨-1 全部 / sell ⑨-2 卖出 / buy ⑨-2b 买入 / noAcc ⑨-15 有一笔从没连接过付款账户 / endedOnly ⑨-3 只有已结束 / empty ⑨-4 还没有申诉记录
      （⑨-11 重新提交弹层 12-16 作废，改进 /order/appeal?s=redo）submitted ⑨-12 提交成功 / reOtp ⑨-13 重连 OTP / reApp ⑨-14 重连 APP / push ⑨-10 申诉结果站内信
      已结束点击 → /main/appeal/detail?s=buyOk|buyFail|subOk|subFail（015-2）；进行中点卡片 → 005 订单详情 -->
 <template>
@@ -24,7 +24,7 @@
         <div class="seg row">
           <button v-for="k in TABS" :key="k" class="seg-i t14m row" :class="{ on: tab === k, sell: k === '卖出' }" @click="tab = k">{{ t(k) }}<span v-if="cnt(k)" class="bd n12">{{ cnt(k) }}</span></button>
         </div>
-        <span v-if="tab === '买入'" class="t12 c2">{{ t('可以申诉的买入订单：UPI 栏目确认超时、被系统判失败，以及收银台收不到短信或验证不通过的 OTP-UPI / BANK 订单。付款账户断连时，先重连才能继续处理。') }}</span>
+        <span v-if="tab === '买入'" class="t12 c2">{{ t('可以申诉的买入订单：UPI 栏目确认超时，以及收银台收不到短信或验证不通过的 OTP-UPI / BANK 订单。付款账户断连时，先重连才能继续处理。') }}</span>
 
         <!-- 进行中（12-17）：和 005「需要你处理」同一套行样式 -->
         <template v-if="og.length">
@@ -33,7 +33,7 @@
             <template v-for="(a, i) in og" :key="a.id">
               <div v-if="i" class="hr" />
               <div class="orow col">
-                <div class="row" role="button" style="gap:8px" @click="$router.push(`${a.dir === 'buy' ? '/order/detail?s=g4' : '/order/sub?s=h6'}&amt=${a.amt}`)">
+                <div class="row" role="button" style="gap:8px" @click="$router.push(`${a.dir === 'buy' ? '/order/detail?s=' + (a.act === 'connect' ? 'g4c' : 'g4') : '/order/sub?s=h6'}&amt=${a.amt}`)">
                   <span class="col grow" style="gap:2px;min-width:0">
                     <span class="row" style="gap:6px"><VIcon :name="a.dir" :size="18" :color="CLR[a.dir]" /><span class="n17">₹ {{ fmt(a.amt) }}</span><VTag tone="pending">{{ t('申诉中') }}</VTag></span>
                     <span class="row" style="gap:4px"><span class="t12 c2 ellipsis">{{ t(...a.sub) }}</span><CopyNo v-if="a.no" :no="a.no" /></span>
@@ -43,7 +43,8 @@
                 <div class="row" style="gap:8px">
                   <span class="chip row grow" :class="off(a) ? 'red' : 'yellow'"><VIcon :name="a.icon" :size="14" /><span class="t12 grow ellipsis2">{{ t(a.reason) }}</span></span>
                   <VButton v-if="a.act === 'resubmit'" variant="secondary" size="S" @click="$router.push(`/order/appeal?s=redo&amt=${a.amt}`)">{{ t('重新提交材料') }}</VButton>
-                  <VButton v-else-if="a.act === 'service'" variant="secondary" size="S" @click="$router.push('/helpCenter')">{{ t('联系客服') }}</VButton>
+                  <VButton v-else-if="a.act === 'service'" variant="secondary" size="S" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}</VButton>
+                  <VButton v-else-if="a.act === 'connect'" size="S" @click="$router.push(`/order/detail?s=g4c&amt=${a.amt}`)">{{ t('连接付款账户') }}</VButton>
                   <VButton v-else size="S" @click="cur = a; sheet = a.act">{{ a.act === 'reApp' ? t('重连 APP') : t('重连 OTP') }}</VButton>
                 </div>
               </div>
@@ -81,7 +82,7 @@
       <div v-else class="none col">
         <span class="n-ic"><VIcon name="appeal" :size="26" color="#6B727C" /></span>
         <span class="t16b">{{ t('还没有申诉记录') }}</span>
-        <span class="t12 c3 center">{{ t('买入订单确认超时或被系统判失败时，可以在订单详情里发起申诉') }}</span>
+        <span class="t12 c3 center">{{ t('买入订单确认超时时，可以在订单详情里发起申诉') }}</span>
       </div>
     </div>
 
@@ -121,7 +122,7 @@ const s = (useRoute().query.s as string) || 'all'
 const fmt = (n: number) => n.toLocaleString('en-US')
 const TABS = ['全部', '买入', '卖出']
 const tab = ref(s === 'sell' ? '卖出' : s === 'buy' ? '买入' : '全部')
-const ongoing = reactive<Ongoing[]>(s === 'empty' || s === 'endedOnly' ? [] : ONGOING.map((a) => ({ ...a })))
+const ongoing = reactive<Ongoing[]>(s === 'empty' || s === 'endedOnly' ? [] : ONGOING.map((a) => (s === 'noAcc' && a.id === 'a1' ? { ...a, act: 'connect' as const, reason: '材料已提交，还没连接付款账户', icon: 'link' } : { ...a })))
 const edAll0 = s === 'empty' ? [] : ENDED
 const nBuy = computed(() => ongoing.filter((a) => a.dir === 'buy').length)
 const off = (a: Ongoing) => a.act === 'reOtp' || a.act === 'reApp'

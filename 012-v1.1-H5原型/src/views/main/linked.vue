@@ -80,7 +80,7 @@
 
     <!-- ⑩-7 关联被解除 · 站内信横幅 -->
     <Transition name="drop">
-      <button v-if="banner" class="push col" @click="$router.push('/main/notice')">
+      <button v-if="banner" class="push col" @click="$router.push('/main/message')">
         <span class="row t12 c2" style="gap:6px"><span class="ar n12">AR</span><b class="t12m">AR Wallet</b><span class="grow" /><span class="c3">{{ t('现在') }}</span></span>
         <span class="t14m">{{ t('账户 · 平台关联已解除') }}</span>
         <span class="t12 c2 ellipsis">{{ t('你与 {platform} 的关联已由平台后台解除，可在关联记录查看。', 'PayZone') }}</span>

@@ -1,5 +1,5 @@
 <!-- 006 ⑤k 奖励明细（任务清单「累计已领 N ARB ›」进入）。/task/rewards?s=
-     list ⑤k 奖励记录 / type ⑤k-3 选奖励类型 / range ⑤k-4 选日期区间（12-11 I #32）/ empty ⑤k-空 还没有记录
+     list ⑤k 奖励记录 / ranged 选好日期区间（12-22）/ type ⑤k-3 选奖励类型 / range ⑤k-4 选日期区间（12-11 I #32）/ empty ⑤k-空 还没有记录
      12-15：去掉「我的邀请」页签，邀请的成员和奖励都在 010 团队中心看
      累计已领只算任务奖励（买卖奖励和返佣看 014 账变记录）；汇总卡用当前等级底色 -->
 <template>
@@ -10,7 +10,7 @@
       <div class="sm col" :style="{ backgroundImage: `url(${lvBg(3)})`, '--ink': lvInk(3) }">
         <span class="t12 ink">{{ t('累计已领') }}</span>
         <span class="row" style="gap:6px;align-items:baseline"><span class="n30 ink">{{ empty ? 0 : sum }}</span><span class="t14m ink">ARB</span></span>
-        <span class="t12 ink">{{ t('本月已领 {n} ARB · 共 {n} 笔 · 奖励存入可用余额', empty ? 0 : sum, empty ? 0 : log.reduce((a, g) => a + g.rows.length, 0)) }}</span>
+        <span class="t12 ink">{{ t(range ? '所选期间已领 {n} ARB · 共 {n} 笔 · 奖励存入可用余额' : '本月已领 {n} ARB · 共 {n} 笔 · 奖励存入可用余额', empty ? 0 : sum, empty ? 0 : log.reduce((a, g) => a + g.rows.length, 0)) }}</span>
       </div>
 
       <div class="row" style="gap:8px">
@@ -71,7 +71,7 @@ const empty = s === 'empty'
 const KINDS = ['全部', '成功买入', '成功卖出', '实名认证', '买入引导', '卖出引导', '邀请新用户', '有效交易额任务', '邀请新用户并交易', '买入交易额', '实名认证并绑定 AutoWallet', 'USDT 充值']
 const typeOf = (r: { name: (string | number)[] }) => (String(r.name[0]).startsWith('邀请') ? '邀请新用户并交易' : String(r.name[0]).startsWith('买入 ') ? '成功买入' : String(r.name[0]).startsWith('卖出 ') ? '成功卖出' : String(r.name[0]))
 const kind = ref(s === 'type' ? '成功买入' : '全部')
-const range = ref('')
+const range = ref(s === 'ranged' ? '11-01 – 12-11' : '') // 12-22（P1-R21）：选了日期，汇总写「所选期间已领」
 const month = ref(12)
 const sheet = ref(['type', 'range'].includes(s) ? s : '')
 const fold = reactive<Record<string, boolean>>({})

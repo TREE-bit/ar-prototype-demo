@@ -32,12 +32,12 @@
         </div>
       </div>
 
-      <div v-if="status !== 'fail'" class="row t12 c3" style="justify-content:center;gap:4px">{{ t('遇到问题？') }}<button class="row t12m cbt" style="gap:2px" @click="$router.push('/helpCenter')">{{ t('联系客服') }}<VIcon name="chevron-right" :size="14" /></button></div>
+      <div v-if="status !== 'fail'" class="row t12 c3" style="justify-content:center;gap:4px">{{ t('遇到问题？') }}<button class="row t12m cbt" style="gap:2px" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}<VIcon name="chevron-right" :size="14" /></button></div>
     </div>
     <div v-if="status === 'fail'" class="bottom col">
-      <!-- 12-17 23:03：看后端 canSubmitAppeal，同 005-1。这里演示银行直接返回失败（不能申诉）；能申诉时底部换成「发起申诉」 -->
-      <span class="t12 c3 center">{{ t('这笔订单不能申诉，有疑问请联系客服。') }}</span>
-      <VButton block glow @click="$router.push('/helpCenter')">{{ t('联系客服') }}</VButton>
+      <!-- 12-22：失败单都不能申诉 -->
+      <span class="t12 c3 center">{{ t('有疑问请联系客服') }}</span>
+      <VButton block glow @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}</VButton>
     </div>
   </div>
 </template>

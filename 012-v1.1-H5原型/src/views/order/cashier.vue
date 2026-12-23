@@ -86,7 +86,7 @@
           <h3 class="row"><i />{{ t('转账网络') }}</h3>
           <div class="wc pay row">
             <img :src="net === 'BEP20' ? bnbLogo : trxLogo" style="width:40px;height:40px;flex:none" alt="" />
-            <span class="col grow" style="gap:2px;min-width:0"><span class="t14m">USDT-{{ net }}</span><span class="t12 c3 ellipsis">{{ net === 'BEP20' ? t('BNB Smart Chain · 下单时已选好，不能更改') : t('TRON · 下单时已选好，不能更改') }}</span></span>
+            <span class="col grow" style="gap:2px;min-width:0"><span class="row" style="gap:8px"><span class="t14m grow">USDT-{{ net }}</span><span class="t12m c2 nowrap">{{ t('{n} USDT = {n} ARB', 1, net === 'BEP20' ? 89 : 91) }}</span></span><span class="t12 c3 ellipsis">{{ net === 'BEP20' ? t('BNB Smart Chain · 下单时已选好，不能更改') : t('TRON · 下单时已选好，不能更改') }}</span></span>
           </div>
         </section>
       </template>
@@ -130,6 +130,7 @@
         <span v-else-if="sent && canAppeal" class="t12 c3">{{ sentHint[0] }}<button class="cbt ul" @click="appeal('nosms')">{{ sentHint[1] }}</button></span>
         <span v-else-if="sent" class="t12 c3">{{ t('验证码已发到 {n}，{n} 分钟内有效', maskPh(phone), 5) }}</span>
         <span v-else-if="locked" class="t12 c3 ellipsis">{{ t('手机号是这个账户绑定的，不能修改') }}</span>
+        <span v-else-if="noAcc" class="t12 c3 ellipsis">{{ t('先选付款账户，再填它绑定的手机号') }}</span>
         <span v-else class="t12 c3 ellipsis">{{ t('填 {name} 绑定的手机号，要和 UTR 的付款账户一致', wallet.name) }}</span>
         <!-- 12-11（G #8）：付款账户是 MoneyView / Slice 时多一项 Passcode / PIN（4 位数字） -->
         <input v-if="needPass && sent" v-model="pass" class="ipt t14" inputmode="numeric" maxlength="4" :placeholder="wallet.id === 'slice' ? t('请输入 Slice PIN 码（{n} 位数字）', 4) : t('请输入 MoneyView Passcode（{n} 位数字）', 4)" @input="pass = pass.replace(/\D/g, '')" />
@@ -158,7 +159,13 @@
       <!-- 付款账户 -->
       <section v-if="kind !== 'usdt' && kind !== 'upi'" class="sec col">
         <h3 class="row"><i />{{ t('付款账户') }}</h3>
-        <div class="wc pay row">
+        <!-- ⑮-32 还没选付款账户（12-22 H5-R2-14，同线上 #1035）：空样式，点了打开选付款账户；选好前「提交」置灰 -->
+        <div v-if="noAcc" class="wc pay row" role="button" @click="openWallet">
+          <span class="na"><VIcon name="g-card" :size="22" /></span>
+          <span class="col grow" style="gap:2px;min-width:0"><span class="t14m">{{ t('还没选付款账户') }}</span><span class="t12 c3 ellipsis">{{ t('选好后才能提交') }}</span></span>
+          <VButton variant="soft" size="S">{{ t('去选择') }}</VButton>
+        </div>
+        <div v-else class="wc pay row">
           <BankIcon :name="wallet.id" :size="40" />
           <span class="col grow" style="gap:2px;min-width:0">
             <UpiText class="t14m" :v="wallet.upi || wallet.name" />
@@ -282,7 +289,7 @@ const nm = (x: string) => x.replace(/PhonePe/g, wallet.value.name) // 文案里�
 // 换账户：手机号、验证码清空重填；选已连接的免填；选已添加但断连的，手机号自动带出、不能改，只填验证码（12-16 晚）
 const locked = computed(() => !!picked.value?.phone && !linked.value)
 const changeWallet = (w: Pay) => {
-  picked.value = w; walletId.value = w.id; linked.value = kind !== 'app' && !!w.linked; payLeft.value = 3
+  noAcc.value = false; picked.value = w; walletId.value = w.id; linked.value = kind !== 'app' && !!w.linked; payLeft.value = 3
   phone.value = w.phone || ''; code.value = ''; pass.value = ''; sent.value = false; left.value = 0; sendN.value = 0; verifyFail.value = false; sheet.value = ''
 }
 const loadFail = ref(s === 'loadFail')
@@ -303,7 +310,8 @@ const verifyFail = ref(s === 'appealFail')
 const appeal = (k: 'nosms' | 'fail') => go(`/order/appeal?s=${k === 'nosms' ? 'otpNoSms' : 'otpFail'}`)
 // 已连接 OTP：须知不显示「填完 UTR 后要连接 OTP」（12-16 K1-352）
 const notices = computed(() => NOTICES[kind].filter((n) => !(linked.value && typeof n === 'string' && n.startsWith('填完 UTR 后要连接 OTP'))))
-const canSubmit = computed(() => kind === 'upi' || linked.value ? !!utr.value : !!utr.value && phoneOk.value && sent.value && code.value.length === 6)
+const noAcc = ref(s === 'otpNoAcc')
+const canSubmit = computed(() => noAcc.value ? false : kind === 'upi' || linked.value ? !!utr.value : !!utr.value && phoneOk.value && sent.value && code.value.length === 6)
 // 12-11：Passcode（MoneyView / Slice）、付款凭证（奖励订单）、弹框倒计时
 const needPass = computed(() => ['moneyview', 'slice'].includes(walletId.value))
 const pass = ref('')
@@ -455,4 +463,5 @@ init[s]?.()
 .ul { text-decoration: underline; }
 .csuc { color: var(--success); }
 .mustpay { padding: 10px 12px; gap: 8px; border-radius: 12px; background: var(--danger-tint); color: var(--danger); align-items: flex-start; }
+.na { width: 40px; height: 40px; border-radius: 20px; background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; flex: none; }
 </style>

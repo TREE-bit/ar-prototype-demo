@@ -1,10 +1,12 @@
 // 023 USDT 买入示意数据（单笔上限 10,000、各网络汇率都是示意值，以后台配置为准）
-export const MIN = 100
+export const MIN = 100 // 各网络最低额里最小的那个，后台下发（12-22 P1-R24），100 是示意
 export const MAX = 10000
 export const NETS = [
-  { k: 'TRC20', name: 'USDT-TRC20', chain: 'Tron 网络', rate: 91, icon: 'trx' },
-  { k: 'BEP20', name: 'USDT-BEP20', chain: 'BNB Smart Chain', rate: 89, icon: 'bnb' },
+  { k: 'TRC20', name: 'USDT-TRC20', chain: 'Tron 网络', rate: 91, icon: 'trx', min: 100 },
+  { k: 'BEP20', name: 'USDT-BEP20', chain: 'BNB Smart Chain', rate: 89, icon: 'bnb', min: 100 },
 ]
+// 12-22：默认选上次成功用的网络（后端返回），没有就选第一个可用的
+export const LAST_NET = 'TRC20'
 export const TOP_RATE = Math.max(...NETS.map((n) => n.rate))
 // 状态 → 颜色 / 详情状态（线上「支付过期」v1.1 统一叫「支付超时」）
 export const ST: Record<string, { tone: string; to: string }> = {

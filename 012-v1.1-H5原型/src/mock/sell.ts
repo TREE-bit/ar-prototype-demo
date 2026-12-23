@@ -38,6 +38,17 @@ export const sellOrders: SellMom[] = [
 export const sellRows = (timeoutApp = false): SellMom[] => sellOrders.map((o) => (timeoutApp && o.status === '匹配超时' ? { ...o, upi: 'rahul.k@ybl', off: 'APP', detail: 'timeout' } : { ...o }))
 // 重连成功：匹配超时的直接重新匹配（还是这笔卖单），其他只是恢复连接。返回 Toast 文案
 export const reconnected = (o?: SellMom) => { if (!o) return '连接成功'; o.off = undefined; if (o.status !== '匹配超时') return '连接成功'; o.status = '匹配中'; o.tone = 'info'; if (o.detail.startsWith('timeout')) o.detail = 'matching'; return '已重新卖出，正在匹配买家' }
+// 12-22 R03：重连成功后，同一收款账户下能恢复的匹配超时卖单一起重新匹配。left = 还没卖出的数量（进行中的子单不演示）
+const num = (v: string) => Number(v.replace(/,/g, ''))
+export const resumable = (rows: SellMom[], upi?: string) => rows.filter((o) => o.upi === upi && o.status === '匹配超时')
+export const leftOf = (rows: { amount: string; sold: string }[]) => rows.reduce((a, o) => a + num(o.amount) - num(o.sold), 0)
+export const reconnectAll = (rows: SellMom[], o?: SellMom): [string, ...number[]] => {
+  const n = o ? resumable(rows, o.upi).length : 0
+  if (o) rows.filter((x) => x.upi === o.upi && x.off).forEach(reconnected)
+  return n > 1 ? ['{n} 笔卖单已重新卖出，正在匹配买家', n] : [n ? '已重新卖出，正在匹配买家' : '连接成功']
+}
+// 进页自动弹重连（?s=autoRe）的示意：同一个账户有 2 笔匹配超时
+export const autoReRows = (): SellMom[] => sellRows().map((o) => (o.id === 'o2' || o.id === 'o3' ? { ...o, upi: P, off: 'OTP', status: '匹配超时', tone: 'neutral', detail: 'timeoutOtp' } : o))
 // 点「重新卖出」弹出的说明（APP 协议）
 export const isResell = (o?: SellMom) => o?.status === '匹配超时'
 // 我卖出的 · 历史母单。12-16：已完成 / 部分成功 / 失败都能进详情（里面可能有冻结的子单）

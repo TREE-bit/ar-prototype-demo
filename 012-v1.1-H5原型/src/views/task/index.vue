@@ -1,5 +1,5 @@
 <!-- 006 权益（Figma 006 ⑤ 系列）。/task?s=
-     claim ⑤ LV3 有待领取（默认）/ claimed ⑤b 一键领取后 / done ⑤d 今日任务全部完成（12-12 去掉降级提醒） / lv0 ⑤e 新用户 / lv8 ⑤i 高等级
+     claim ⑤ LV3 有待领取（默认）/ claimed ⑤b 一键领取后 / claimPart 一键领取时有的已在别处领过（12-22） / done ⑤d 今日任务全部完成（12-12 去掉降级提醒） / lv0 ⑤e 新用户 / lv8 ⑤i 高等级
      VIP 栏目：vipLock ⑤j-1 没解锁 / vipApply ⑤j-2 可申请 / noKyc ⑤c-2 未实名点「申请成为 VIP」/ isVip ⑤j 已是 VIP（12-17 去掉 VIP 专区页和任务说明弹层）
      invite ⑤g 邀请栏目 / inviteImg · inviteLink · inviteApp ⑤g-2~4 分享弹层
      quick ⑤m 快捷 / NPC 会员：不显示 VIP 卡和邀请栏目（12-15）
@@ -164,6 +164,7 @@ const vipN = ref(0)
 const share = ref(({ inviteImg: 'img', inviteLink: 'link', inviteApp: 'app' } as Record<string, string>)[s] || '')
 const vip = ref(nav.back && keep.s === s ? keep.vip : sc.vip)
 watchEffect(() => { keep = { s, tab: tab.value, vip: vip.value } })
+if (s === 'claimPart' && !nav.back) setTimeout(() => claimAll(), 300)
 const kycDlg = ref(s === 'noKyc' && !nav.back)
 
 const isDone = (x: Task) => x.cur >= x.total
@@ -178,8 +179,10 @@ function claim(x: Task) { x.claimed = true; got.value += x.reward; toast(t('已�
 // 12-18 预评审 N24：前端逐个调领取接口；全成功 → 领到 N 个共 X ARB；有失败 → 加「M 个没领到，请再试」，没领到的留在待领取（?fail=1 演示）
 function claimAll() {
   const list = claimable.value; const bad = route.query.fail ? list.slice(-1) : []
-  const okList = list.filter((x) => !bad.includes(x)); const n = okList.reduce((a, x) => a + x.reward, 0)
-  okList.forEach((x) => (x.claimed = true)); got.value += n
+  // 12-22：个数和金额按接口返回的实发汇总；别处已经领过的（claimPart 演示第 1 个）标成已领取，但不算进来
+  const dup = s === 'claimPart' ? list.slice(0, 1) : []
+  const okList = list.filter((x) => !bad.includes(x) && !dup.includes(x)); const n = okList.reduce((a, x) => a + x.reward, 0)
+  ;[...okList, ...dup].forEach((x) => (x.claimed = true)); got.value += n
   toast(bad.length ? t('领到 {n} 个，共 {n} ARB；{n} 个没领到，请再试', okList.length, n, bad.length) : t('领到 {n} 个，共 {n} ARB', okList.length, n), !bad.length)
 }
 function applyVip() {

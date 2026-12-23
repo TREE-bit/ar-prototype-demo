@@ -234,7 +234,7 @@ const setDevice = (k: string) => { device.value = DEVICES.find((d) => d.key === 
 const setMode = (m: string) => { mode.value = m; syncUrl() }
 const setTab = (k: string) => { tab.value = k; resetPane(); syncUrl() }
 const setLang = (l: string) => { lang.value = l; frame.value?.contentWindow?.postMessage({ type: 'proto-lang', lang: l }, '*'); syncUrl() }
-const setEnd = (e: string) => { was = ''; end.value = e; if (e === 'h5' && cur.value.no === '024') return openPage(byNo('024-4'), 'h5'); if (e === 'app' && scanEnd(cur.value.no, state.value) === 'h5') return openPage(byNo('024')); frame.value?.contentWindow?.postMessage({ type: 'proto-end', end: e }, '*'); syncUrl() }
+const setEnd = (e: string) => { was = ''; end.value = e; if (e === 'h5' && cur.value.no === '024') return openPage(byNo('024-4'), 'h5'); if (e === 'app' && cur.value.no === '024-4' && scanEnd(cur.value.no, state.value) === 'h5') return openPage(byNo('024')); frame.value?.contentWindow?.postMessage({ type: 'proto-end', end: e }, '*'); syncUrl() }
 // 只有一个端有的画面（没装银行 APP、没打开银行 APP、扫一扫、H5 输入收款地址）自动切到那个端；离开后恢复原来的端
 let was = ''
 const fitEnd = () => { const o = only(); if (o) { if (end.value !== o) { was = was || end.value; end.value = o } } else if (was) { end.value = was; was = '' } }

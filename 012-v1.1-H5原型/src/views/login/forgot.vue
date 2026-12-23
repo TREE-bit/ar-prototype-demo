@@ -14,7 +14,7 @@
         <label class="pw row" :class="{ err }"><input v-model="code" class="grow inp" inputmode="numeric" maxlength="6" :placeholder="t('请输入 {n} 位验证码', 6)" @input="code = code.replace(/\D/g, ''); err = false" />
           <button class="t12m nowrap" :class="left > 0 || !phoneOk ? 'c3' : 'cbt'" @click.prevent="send">{{ left > 0 ? t('重新发送（{n}s）', left) : sent ? t('重新发送') : t('发送验证码') }}</button></label>
         <span v-if="err" class="t12 cdanger">{{ t('验证码错误，请重新输入') }}</span></div>
-        <div class="row" style="justify-content:flex-end"><button class="t12m cbt" @click="$router.push('/helpCenter?s=guest')">{{ t('收不到验证码？联系客服') }}</button></div>
+        <div class="row" style="justify-content:flex-end"><button class="t12m cbt" @click="toast(t('已打开 LiveChat'))">{{ t('收不到验证码？联系客服') }}</button></div>
       </div>
       <div class="card box col">
         <div class="fg"><span class="t12m c2">{{ t('新密码') }}</span>

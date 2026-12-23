@@ -11,8 +11,8 @@
     <div class="content col">
       <!-- 订单 -->
       <div class="card col box" style="gap:8px">
-        <div class="row" style="gap:8px"><span class="n22 grow">₹ {{ fmt(amt) }}</span><VTag :tone="failed ? 'neutral' : redo ? 'pending' : otp ? 'info' : 'danger'">{{ failed ? t('失败') : redo ? t('申诉中') : otp ? t('待支付') : t('确认超时') }}</VTag></div>
-        <span class="t12 c2 ellipsis">{{ t('买入订单 · ' + (ch || (otp ? 'OTP-UPI' : 'UPI 栏目'))) }} · MS2563024152623</span>
+        <div class="row" style="gap:8px"><span class="n22 grow">₹ {{ fmt(amt) }}</span><VTag :tone="redo ? 'pending' : otp ? 'info' : 'danger'">{{ redo ? t('申诉中') : otp ? t('待支付') : t('确认超时') }}</VTag></div>
+        <span class="t12 c2 ellipsis">{{ t('买入订单 · ' + (otp ? 'OTP-UPI' : 'UPI 栏目')) }} · MS2563024152623</span>
       </div>
 
       <div v-if="redo" class="tip row y"><VIcon name="info" :size="16" /><span class="t12 grow">{{ t('已带出上次提交的内容，重新提交会覆盖上次的') }}</span></div>
@@ -79,17 +79,13 @@ const s = (route.query.s as string) || 'new'
 const redo = s === 'redo'
 const otp = s === 'otpNoSms' || s === 'otpFail'
 const amt = Number(route.query.amt) || 16000
-// 从失败单进来的（12-17 同线上）：状态写「失败」，提交后还是「失败」
-const failed = route.query.from === 'fail'
-const ch = String(route.query.ch || '')
 // 带着金额去详情，保证是同一笔订单
 const flow = ref(s === 'connectOtp' ? 'otp' : s.startsWith('connectOther') ? 'other' : s.startsWith('connect') ? 'pick' : '')
 // 上一页（12-17）：列表、首页点进来时先压入了订单详情，所以返回就是详情，再返回才是列表
 const prev = String(window.history.state?.back || '')
 // 提交后去详情：上一页就是这笔订单的详情 / 收银台时，退回去再换成新状态，不留下旧的一页
-const toDetail = (st0: string) => {
-  const st = failed ? ({ g4: 'g10ap', g4c: 'g10no', g3: 'g10' }[st0] || st0) : st0 // 失败单申诉后还是「失败」
-  const to = { path: '/order/detail', query: { s: st, ...(failed && ch ? { ch } : {}), ...(route.query.amt ? { amt: String(amt) } : {}) } }
+const toDetail = (st: string) => {
+  const to = { path: '/order/detail', query: { s: st, ...(route.query.amt ? { amt: String(amt) } : {}) } }
   if (!/^\/order\/(detail|cashier)/.test(prev)) return router.replace(to)
   const off = router.afterEach(() => { off(); setTimeout(() => router.replace(to)) })
   router.back()

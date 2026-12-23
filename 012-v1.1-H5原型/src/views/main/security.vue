@@ -63,20 +63,20 @@ import BottomSheet from '@/components/v11/BottomSheet.vue'
 import { t } from '@/proto/i18n'
 import { toast } from '@/proto/store'
 import { pinBlocked } from '@/proto/pinLock'
-import { AVATARS, profile, sec } from '@/proto/security'
+import { AVATARS, profile, sec, secHas } from '@/proto/security'
 
 const s = (useRoute().query.s as string) || 'home'
 const autoSell = ref(true)
 // 头像：16 个系统头像（Figma ②-2 正式素材）
 const AV = AVATARS
 // 跟着账户安全进度走（proto/security.ts）；没走过流程时按画面：只差邮箱
-const n = () => (sec.n < 0 ? 2 : sec.n)
+const has = (i: number) => (sec.on ? secHas(i) : i <= 2)
 const ROWS = computed(() => [
-  { k: '实名认证', icon: 'idcard', v: n() >= 2 ? t('已认证') : t('未认证'), to: n() >= 2 ? '/main/verified?s=done' : '/main/verified' },
+  { k: '实名认证', icon: 'idcard', v: has(2) ? t('已认证') : t('未认证'), to: has(2) ? '/main/verified?s=done' : '/main/verified' },
   { k: '手机号', icon: 'smartphone', v: '+91 98****3210' },
   { k: '重置密码', icon: 'lock', v: t('去重置'), to: '/main/resetPwd' },
-  { k: '支付密码', icon: 'shield', v: n() >= 1 ? t('已设置') : t('未设置'), to: n() >= 1 ? '/main/paymentPwd?s=change&from=sec' : '/main/paymentPwd', pin: n() >= 1 },
-  { k: '绑定邮箱', icon: 'mail', v: n() >= 3 ? t('已绑定') : t('未绑定'), to: n() >= 3 ? '/main/bindemail?s=bound' : '/main/bindemail', dot: n() < 3 },
+  { k: '支付密码', icon: 'shield', v: has(1) ? t('已设置') : t('未设置'), to: has(1) ? '/main/paymentPwd?s=change&from=sec' : '/main/paymentPwd', pin: has(1) },
+  { k: '绑定邮箱', icon: 'mail', v: has(3) ? t('已绑定') : t('未绑定'), to: has(3) ? '/main/bindemail?s=bound' : '/main/bindemail', dot: !has(3) },
   { k: '关联平台', icon: 'link', v: t('{n} 个平台', 3), to: '/main/linkedPlatform' },
 ])
 const pick = ref(1)

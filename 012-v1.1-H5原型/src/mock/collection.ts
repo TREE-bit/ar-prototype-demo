@@ -21,10 +21,11 @@ export const OTP_ACCS: OtpAcc[] = [
   { id: 'o5', upi: '9876543210@airtel', bank: 'airtel', name: 'Airtel', phone: '+91 98****3210', ok: false, used: { k: 'date', d: '11-28', v: '16:05', ts: 2 } },
 ]
 
-// 14 家银行：品牌色渐变（左→右）、买入 / 卖出是否支持（后台按银行下发）；maint = 维护中，ios = iPhone 不支持，installed = 已经装好银行 APP，添加时跳过下载（演示）
-export interface Bank { key: string; name: string; g: [string, string]; buy: boolean; sell: boolean; upi: string; maint?: boolean; ios?: boolean; installed?: boolean; app?: boolean }
+// 17 家银行（12-22 H5-R2-05 加最后 3 家；图标和卡面是占位，等设计给正式素材）：品牌色渐变（左→右）、买入 / 卖出是否支持（后台按银行下发）；maint = 维护中，ios = iPhone 不支持，installed = 已经装好银行 APP，添加时跳过下载（演示）
+export interface Bank { key: string; name: string; g: [string, string]; buy: boolean; sell: boolean; upi: string; maint?: boolean; ios?: boolean; installed?: boolean; app?: boolean; noWake?: boolean }
+// noWake = 没有唤起链接，登录弹框只有「已登录，继续」
 // app = 支持 APP 方式（后端按银行返回，线上同字段；这里是演示数据，以后台为准），没有的只能选短信验证
-const APP_BANKS = ['airtel', 'paytm', 'freecharge', 'jio', 'mobikwik', 'phonepe', 'moneyview']
+const APP_BANKS = ['airtel', 'paytm', 'freecharge', 'jio', 'mobikwik', 'phonepe', 'moneyview', 'paytmbiz', 'bharatpebiz']
 export const BANK_LIST: Bank[] = [
   { key: 'airtel', name: 'Airtel', g: ['#FF4040', '#E00000'], buy: true, sell: true, upi: 'airtel' },
   { key: 'paytm', name: 'Paytm', g: ['#6FD0FA', '#38B5EB'], buy: true, sell: false, upi: 'paytm' },
@@ -40,6 +41,9 @@ export const BANK_LIST: Bank[] = [
   { key: 'pop', name: 'POP', g: ['#333333', '#171717'], buy: true, sell: true, upi: 'pop' },
   { key: 'moneyview', name: 'Money View', g: ['#0D7A52', '#144835'], buy: true, sell: false, upi: 'mvw' },
   { key: 'navi', name: 'Navi', g: ['#700095', '#3C0050'], buy: true, sell: true, upi: 'naviaxis' },
+  { key: 'omnicard', name: 'OmniCard', g: ['#5C6470', '#3E454F'], buy: true, sell: true, upi: 'omni' },
+  { key: 'paytmbiz', name: 'Paytm Business', g: ['#5C6470', '#3E454F'], buy: false, sell: true, upi: 'paytm', noWake: true },
+  { key: 'bharatpebiz', name: 'BharatPe Business', g: ['#5C6470', '#3E454F'], buy: false, sell: true, upi: 'bharatpe', noWake: true },
 ]
 BANK_LIST.forEach((b) => { b.app = APP_BANKS.includes(b.key) })
 export const bankOf = (k: string) => BANK_LIST.find((b) => b.key === k) || BANK_LIST[5]

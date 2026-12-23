@@ -8,7 +8,7 @@
     <div class="row t12">
       <span v-if="sent && left > 0" class="c3">{{ t('重新发送（{n}s）', left) }}</span>
       <button v-else class="t12m cbt" @click="send">{{ sent ? t('重新发送') : t('发送验证码') }}</button>
-      <span class="grow" /><span class="row" style="gap:4px"><span class="c2">{{ t('收不到验证码？') }}</span><button class="t12m cbt" @click="$router.push('/helpCenter')">{{ t('联系客服') }}</button></span>
+      <span class="grow" /><span class="row" style="gap:4px"><span class="c2">{{ t('收不到验证码？') }}</span><button class="t12m cbt" @click="toast(t('已打开 LiveChat'))">{{ t('联系客服') }}</button></span>
     </div>
     <NumKeypad v-if="focus" @key="key" @del="emit('update:modelValue', modelValue.slice(0, -1))" />
   </div>
@@ -19,6 +19,7 @@ import OtpInput from './OtpInput.vue'
 import NumKeypad from './NumKeypad.vue'
 import VIcon from './VIcon.vue'
 import { t } from '@/proto/i18n'
+import { toast } from '@/proto/store'
 const props = withDefaults(defineProps<{ modelValue: string; phone?: string; presend?: boolean }>(), { phone: '98****1234', presend: false })
 const emit = defineEmits<{ (e: 'update:modelValue', v: string): void }>()
 const sent = ref(props.presend || props.modelValue.length > 0)

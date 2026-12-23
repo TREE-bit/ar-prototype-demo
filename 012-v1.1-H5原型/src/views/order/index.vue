@@ -75,18 +75,16 @@
               <span v-else class="row t12m cbt" style="gap:2px">{{ t('点击展开') }}<VIcon name="chevron-down" :size="14" /></span>
             </button>
             <template v-if="open[tab + d.key]">
-              <!-- 没结束的订单只显示状态（操作在上面「需要你处理」）；失败且后端返回能申诉（canSubmitAppeal）→ 多一行「发起申诉」，不能申诉的只有标签；提交后还是「失败」，多一行「申诉中」（12-17） -->
+              <!-- 没结束的订单只显示状态（操作在上面「需要你处理」）；失败单只有「失败」标签，不能申诉（12-22 同线上） -->
               <div v-for="(r, ri) in d.rows" :key="ri" class="hr2 row" role="button" @click="$router.push(r.to)">
                 <span class="n12 c2 tm">{{ r.tm }}</span>
                 <span class="tl col"><i class="dt" :class="DOT[r.tag] || 'ing'" /><i v-if="ri < d.rows.length - 1" class="vl" /></span>
                 <span class="col grow" style="min-width:0">
                   <span class="row" style="gap:6px"><VIcon name="buy" :size="18" color="#FFC40B" /><span class="n17">₹ {{ r.amt }}</span><VTag :tone="TONE[r.tag]">{{ t(r.tag) }}</VTag><span class="grow" /><VIcon name="chevron-right" :size="16" color="#9EA4AC" /></span>
                   <span class="t12 c2 ellipsis" style="text-align:left;margin-top:2px">{{ t(...r.sub) }}</span>
-                  <span v-if="r.appealing" class="row" style="margin-top:8px"><span class="chip yellow row grow"><span class="t12 grow ellipsis2" style="text-align:left">{{ t('申诉中，客服核实后更新结果') }}</span></span></span>
                   <!-- B11（12-19 同线上）：已完成 / 手动完成 + 人工卖出订单 + 3 个月内（后端 paymentVoucherButton）→ 上传付款凭证，审核通过额外奖励（金额后台配） -->
-                  <span v-else-if="r.voucher === 1" class="row" style="gap:8px;margin-top:8px"><span class="chip yellow row grow"><span class="t12 grow ellipsis2" style="text-align:left">{{ t('上传付款凭证，再得 {n} ARB', 20) }}</span></span><VButton variant="secondary" size="S" @click.stop="voucherUp(r)">{{ t('上传凭证') }}</VButton></span>
+                  <span v-if="r.voucher === 1" class="row" style="gap:8px;margin-top:8px"><span class="chip yellow row grow"><span class="t12 grow ellipsis2" style="text-align:left">{{ t('上传付款凭证，再得 {n} ARB', 20) }}</span></span><VButton variant="secondary" size="S" @click.stop="voucherUp(r)">{{ t('上传凭证') }}</VButton></span>
                   <span v-else-if="r.voucher === 2" class="row" style="gap:8px;margin-top:8px"><span class="chip gray row grow"><span class="t12 grow ellipsis2" style="text-align:left">{{ t('凭证已上传，审核中') }}</span></span><VButton variant="disabled" size="S">{{ t('已上传') }}</VButton></span>
-                  <span v-else-if="r.appeal" class="row" style="gap:8px;margin-top:8px"><span class="chip gray row grow"><span class="t12 grow ellipsis2" style="text-align:left">{{ t('付了款没到账？可申诉') }}</span></span><VButton variant="secondary" size="S" @click.stop="histAppeal(r.to)">{{ t('发起申诉') }}</VButton></span>
                 </span>
               </div>
             </template>
@@ -98,11 +96,13 @@
     </div>
     <TabBar active="order" />
 
-    <OtpConnectSheet :show="sheet === 'reOtp'" :desc="otpText(actRow?.upi || '98****1234@paytm', otpPhone(actRow?.upi), unsent ? 'unsent' : 'sent')" :init="s === 'reOtp' ? '4829' : ''" :init-left="48" :unsent="unsent" @sent="unsent = false" @close="sheet = ''" @done="rowDone" />
-    <AppConnectSheet :show="sheet === 'reApp'" :upi="actRow?.upi" @close="sheet = ''" @done="rowDone" />
+    <OtpConnectSheet :show="sheet === 'reOtp'" :desc="otpText(actRow?.upi || '98****1234@paytm', otpPhone(actRow?.upi), unsent ? 'unsent' : 'sent')" :init="s === 'reOtp' ? '4829' : ''" :init-left="48" :unsent="unsent" :tip="tip" @sent="unsent = false" @close="sheet = ''" @done="rowDone" />
+    <AppConnectSheet :show="sheet === 'reApp'" :upi="actRow?.upi" :tip="tip" @close="sheet = ''" @done="rowDone" />
 
+    <!-- 点自动买入的订单：只提示，不进收银台（12-22 R09，同线上） -->
+    <BlockHost v-model="blk" />
     <!-- ④d OTP 解冻（本页弹层） -->
-    <ChipPickSheet :show="sheet === 'status'" :title="t('订单状态')" :options="STATUS" :value="status" :tip="tab === 'sell' ? t('选了状态后，「进行中」分组照常显示') : t('选了状态后，「需要你处理」分组照常显示')" @close="sheet = ''" @confirm="status = $event; sheet = ''" />
+    <ChipPickSheet :show="sheet === 'status'" :title="t('订单状态')" :options="STATUS" :value="status" :tip="tab === 'sell' ? '' : t('选了状态后，「需要你处理」分组照常显示')" @close="sheet = ''" @confirm="status = $event; sheet = ''" />
     <CalendarSheet :show="sheet === 'date'" :title="t('选择日期')" @close="sheet = ''" @confirm="date = $event || ''; sheet = ''" />
     <BottomSheet :show="sheet === 'unfreeze'" handle :closable="false" :mask-close="false" pad="10px 0 0" :gap="0" @close="sheet = ''">
       <div class="col" style="padding:0 16px 12px;gap:12px">
@@ -140,24 +140,22 @@ import VChip from '@/components/v11/VChip.vue'
 import ChipPickSheet from '@/components/v11/ChipPickSheet.vue'
 import CalendarSheet from '@/components/v11/CalendarSheet.vue'
 import { BUY_TODO, BUY_HIS } from '@/mock/orders'
-import { sellRows, reconnected, isResell, sellHistory, sellHistoryMore, type SellMom } from '@/mock/sell'
+import { sellRows, autoReRows, reconnectAll, resumable, leftOf, isResell, sellHistory, sellHistoryMore, type SellMom } from '@/mock/sell'
 import SellRow from '@/components/v11/SellRow.vue'
 import { t } from '@/proto/i18n'
+import { fmt } from '@/proto/fmt'
+import BlockHost from '@/components/v11/BlockHost.vue'
 import { otpPhone, otpText } from '@/proto/otpText'
 import { goVia, nav, proto, toast } from '@/proto/store'
 // B11 上传付款凭证（原型：点了直接当作已上传）
 const voucherUp = (r: { voucher?: 1 | 2 }) => { r.voucher = 2; toast(t('凭证已上传，审核中')) }
-// ④g-10b 失败单列表直接「发起申诉」（12-12 P25：列表和详情都有申诉入口）
-// 12-16（K1-112）：点了进统一申诉页，不再直接提交；后端返回能申诉（canSubmitAppeal）才显示按钮
-// 12-17：先进这笔订单的详情再开申诉页，返回先到详情
-const histAppeal = (to: string) => goVia(router, `${to}|/order/appeal?from=fail&${to.slice(to.indexOf('amt='))}`)
-
 const s = (useRoute().query.s as string) || 'buy'
 const router = useRouter()
 const tab = ref<'buy' | 'sell'>(['sell', 'sellMore', 'reOtp', 'reApp', 'sellEmpty', 'autoRe', 'sellStatus', 'resell', 'resellApp', 'reOtpSendFail', 'reOtpErr', 'reOtpExp', 'reOtpVerFail', 'reAppNo', 'reAppFail', 'reAppInstall'].includes(s) ? 'sell' : 'buy')
 // 12-16：栏目记在地址里，从卖出详情返回时停在「我卖出的」
 const setTab = (k: 'buy' | 'sell') => { if (k !== tab.value) router.replace('/order?s=' + k) }
 const openMom = (o: SellMom) => router.push('/sell/details?s=' + o.detail)
+const blk = ref(s === 'autoBuy' && !nav.back ? s : '')
 const empty = s === 'buyEmpty' || s === 'sellEmpty'
 const todo = computed(() => BUY_TODO)
 const his = computed(() => BUY_HIS)
@@ -178,18 +176,21 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 const sheet = ref(nav.back ? '' : /^reApp(No|Fail|Install)$/.test(s) ? 'reApp' : ['reOtp', 'reApp', 'status', 'date'].includes(s) ? s : s === 'sellStatus' ? 'status' : ['reOtpSendFail', 'reOtpErr', 'reOtpExp', 'reOtpVerFail'].includes(s) ? 'reOtp' : '')
 // 12-12 O14：我卖出的按母单状态筛
 const STATUS_BUY = ['全部', '待支付', '确认中', '确认超时', '申诉中', '已完成', '已取消', '支付超时', '失败']
-const STATUS_SELL = ['全部', '匹配中', '匹配超时', '超时待完结', '已完成', '部分成功', '失败']
+const STATUS_SELL = ['全部', '已完成', '部分成功', '失败'] // 12-22（P1-R16）：只筛历史，历史里只有已结束的，去掉 3 个进行中的状态
 const STATUS = computed(() => (tab.value === 'sell' ? STATUS_SELL : STATUS_BUY))
 const status = ref(s === 'status' ? '确认中' : s === 'sellStatus' ? '部分成功' : '全部'); const date = ref('')
-const sellList = reactive(sellRows(s === 'resellApp'))
+const sellList = reactive(s === 'autoRe' ? autoReRows() : sellRows(s === 'resellApp'))
 // 卖单行操作：一次只有 1 个按钮（mock/sell.ts sellAct）；「重新卖出」和「重连」都先按协议连接收款账户（12-16 23:10）
 const actRow = ref<SellMom>()
-const rowAct = (o: SellMom) => { actRow.value = o; unsent.value = false; sheet.value = o.off === 'OTP' ? 'reOtp' : 'reApp' }
+const rowAct = (o: SellMom) => { actRow.value = o; unsent.value = autoPop.value = false; sheet.value = o.off === 'OTP' ? 'reOtp' : 'reApp' }
 // 进「我卖出的」发现进行中的卖单断连，自动弹第一笔，不自动发短信（12-17 13:35 恢复）
 const unsent = ref(false)
-const rowDone = () => { sheet.value = ''; toast(t(reconnected(actRow.value))) }
+// 12-22 R03：重连后同一账户的匹配超时卖单一起恢复；自动弹的有 1 笔就写明，自己点的超过 1 笔才写
+const autoPop = ref(false)
+const tip = computed(() => { const r = resumable(sellList, actRow.value?.upi); return r.length > (autoPop.value ? 0 : 1) ? t('连上后，{n} 笔匹配超时的卖单会继续卖出，共 {n} ARB', r.length, fmt(leftOf(r))) : '' })
+const rowDone = () => { sheet.value = ''; toast(t(...reconnectAll(sellList, actRow.value))) }
 if (!nav.back && (s === 'resell' || s === 'resellApp')) rowAct(sellList.find((o) => isResell(o))!)
-if (!nav.back && s === 'autoRe') { rowAct(sellList.find((o) => o.off)!); unsent.value = true }
+if (!nav.back && s === 'autoRe') { rowAct(sellList.find((o) => o.off)!); unsent.value = autoPop.value = true }
 const act = (a: string) => {
   if (a.startsWith('/')) goVia(router, a)
   else { if (a === 'unfreeze') { code.value = ''; codeErr.value = null } sheet.value = a }

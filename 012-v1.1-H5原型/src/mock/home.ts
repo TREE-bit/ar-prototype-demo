@@ -4,15 +4,13 @@ export const asset = { total: '25,163,581.21', rate: 91, available: 36224.26 }
 export const phone = '+91 98****3210'
 
 import type { SellInfo } from '@/proto/sellLine'
+import { BUY_TODO, type Tx } from './orders'
 type Tone = 'pending' | 'info' | 'danger' | 'neutral'
-export interface BuyOrder { id: string; amount: string; sub: [string, string]; tag: [Tone, string]; countdown?: number; action?: ['primary' | 'secondary' | 'soft', string, string]; open?: boolean }
-// sub = [文案 key, 时间]；action = [按钮样式, 文案, 去向，「A|B」= 先进 A 再进 B]；open = 默认展开（12-16：只有「去支付」「OTP 确认到账」展开，其他收起）
-export const buyOrders: BuyOrder[] = [
-  { id: 'b1', amount: '1,560', sub: ['UPI · 今天 {n} 创建', '10:30'], tag: ['pending', '待支付'], countdown: 512, action: ['primary', '去支付', '/order/cashier?s=otp&amt=1560'], open: true },
-  { id: 'b2', amount: '16,000', sub: ['UPI · 昨天 {n} 创建', '18:40'], tag: ['pending', '申诉中'], action: ['secondary', '重新提交材料', '/order/detail?s=g4&amt=16000|/order/appeal?s=redo&amt=16000'] },
-  { id: 'b3', amount: '3,000', sub: ['UPI · 昨天 {n} 创建', '21:05'], tag: ['danger', '确认超时'], action: ['secondary', '发起申诉', '/order/detail?s=g3&amt=3000|/order/appeal?amt=3000'] },
-  { id: 'b4', amount: '5,200', sub: ['UPI · 今天 {n} 创建', '10:12'], tag: ['info', '确认中'], action: ['secondary', 'OTP 确认到账', '/order/detail?s=g1c&amt=5200'], open: true },
-]
+export interface BuyOrder { id: string; amount: string; sub: Tx; tag: [Tone, string]; countdown?: number; action?: ['primary' | 'secondary' | 'soft', string, string]; open?: boolean }
+// 12-22（P1-R11）：和订单页「需要你处理」同一份数据（线上也是同一个接口），首页笔数、订单页笔数、底部角标才对得上
+// sub = [文案 key, 参数…]；action = [按钮样式, 文案, 去向，「A|B」= 先进 A 再进 B]；open = 默认展开（12-16：只有「去支付」「OTP 确认到账」展开，其他收起）；没有 action = 只需等待
+const TONE: Record<string, Tone> = { 待支付: 'pending', 申诉中: 'pending', 确认超时: 'danger', 确认中: 'info' }
+export const buyOrders: BuyOrder[] = BUY_TODO.map((o, i) => ({ id: 'b' + i, amount: o.amt, sub: o.sub, tag: [TONE[o.tag], o.tag], countdown: o.cd, action: o.act && [o.act[1] as 'primary' | 'secondary', o.act[0], o.act[2]], open: !!o.act && ['去支付', 'OTP 确认到账'].includes(o.act[0]) }))
 
 // resell = 匹配超时（收款账户一定是断连的），按钮是「重新卖出」，点了先重连
 export interface SellOrder extends SellInfo { id: string; amount: string; proto: 'APP' | 'OTP'; disconnected: boolean; appeal?: boolean; frozen?: boolean; resell?: boolean; tag: [Tone, string] }

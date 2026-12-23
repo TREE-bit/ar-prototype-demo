@@ -24,15 +24,15 @@ const GROUPS: Record<string, G[]> = {
     ['智能抢单', 'step', 'grab grabCustom grabMore'],
     ['选付款账户', 'step', 'grabPay grabAll grabNone'],
     ['选了没登录的 APP 账户', 'step', 'payLogin payLoginNo payLoginFail payNoInstall payLoginOk'],
-    ['进首页自动弹出', 'sheet', 'notice unfinished cashBack firstGuide'],
-    ['拦截', 'warn', 'creditLow funcBan'],
+    ['进首页自动弹出', 'sheet', 'notice unfinished autoRe firstGuide'],
+    ['拦截', 'warn', 'creditLow funcBan autoBuy'],
   ],
   '002': [
     ['按订单买入（OTP-UPI / BANK）', 'main', 'order filter noGrab empty banks'],
     ['点「买入」选付款账户', 'step', 'buyPay payOff payIphone payNoApp payOtpLimit'],
     ['智能抢单', 'step', 'grab grabCustom grabMore payAcc'],
     ['选了没登录的 APP 账户', 'step', 'payLogin payLoginNo payLoginFail payNoInstall'],
-    ['按区间', 'main', 'range rangeOnly'],
+    ['按区间', 'main', 'range rangeFail rangeOnly'],
     ['UPI 栏目（内部单）', 'main', 'upi upiInput upiLow'],
     ['拦截', 'warn', 'sold limit levelLock buyKyc buyLimit buyBan buyRisk unfinished'],
   ],
@@ -55,7 +55,7 @@ const GROUPS: Record<string, G[]> = {
   ],
   '004': [
     ['不同会员看到的', 'main', 'new pin pinOpen v3 nick vip quick'],
-    ['弹层', 'sheet', 'lang langTest pwa logout unfinished'],
+    ['弹层', 'sheet', 'lang langTest pwa logout logoutM unfinished'],
   ],
   '005': [
     ['我买入的', 'main', 'buy buyYday buyEmpty'],
@@ -65,10 +65,10 @@ const GROUPS: Record<string, G[]> = {
     ['筛选和弹层', 'sheet', 'status date sellStatus unfinished'],
   ],
   '005-1': [
-    ['进行中 · UPI 栏目', 'main', 'g1 g1c g1d g2 g3'],
+    ['进行中 · UPI 栏目', 'main', 'g1 g1c g1d g1dNo g2 g3'],
     ['进行中 · OTP-UPI / BANK', 'main', 'g5 g5b g6 g6c g6cSendFail g6cErr g6cExp g6cVerFail g6d g6dApp g6dAppNo g6dAppFail g6dAppInstall g11'],
     ['申诉中', 'step', 'g4c g4 g4b'],
-    ['已结束', 'done', 'g7 g8 g9 g10 g10ap g10no g10c'],
+    ['已结束', 'done', 'g7 g8 g9 g10c'],
   ],
   '005-1b': [
     ['填写和提交', 'step', 'new filled full needShot redo'],
@@ -77,22 +77,22 @@ const GROUPS: Record<string, G[]> = {
   ],
   '005-2': [
     ['进行中', 'main', 'h1 h2 h3 h3SendFail h3Err h3Exp h3VerFail h3b h3bApp h3bAppNo h3bAppFail h3bAppInstall h4 h5 h6'],
-    ['失败并冻结', 'warn', 'h7 h7c h7d h7dApp h7dAppNo h7dAppFail h7dAppInstall h7b h12'],
+    ['失败并冻结', 'warn', 'h7 h7c h7d h7dApp h7dOtp h7dNo h7dAppNo h7dAppFail h7dAppInstall h7b h12'],
     ['已结束', 'done', 'h8 h9 h10 h11'],
   ],
   '006': [
-    ['任务和奖励', 'main', 'claim claimed done'],
+    ['任务和奖励', 'main', 'claim claimed claimPart done'],
     ['不同会员看到的', 'main', 'lv0 lv8 quick'],
     ['VIP 栏目', 'main', 'vipLock vipApply noKyc isVip'],
     ['邀请', 'sheet', 'invite inviteImg inviteLink inviteApp'],
     ['进页面自动弹出', 'sheet', 'unfinished'],
   ],
-  '006-4': [['奖励记录', 'main', 'list empty'], ['筛选弹层', 'sheet', 'type range']],
+  '006-4': [['奖励记录', 'main', 'list ranged empty'], ['筛选弹层', 'sheet', 'type range']],
   '007': [
     ['第 1 步 · 证件', 'step', 's1 s1Err upload'],
     ['第 2 步 · 自拍', 'step', 's2 s2Done'],
     ['第 3 步 · 人脸视频', 'step', 's3 s3Rec s3Done confirm'],
-    ['通过', 'done', 'success done'],
+    ['通过', 'done', 'success successFirst successAll done'],
     ['没通过', 'warn', 'fail failMany failAgain kycTomorrow'],
   ],
   '008-2': [['重置流程', 'step', 'fill pwd done'], ['填错', 'warn', 'smsErr']],
@@ -108,7 +108,7 @@ const GROUPS: Record<string, G[]> = {
     ['搜索和筛选', 'sheet', 'filter otpNone'],
     ['添加成功', 'done', 'addOk addOkApp cardOk'],
     ['断开 → 重连 OTP', 'step', 'reOtp reOtpPass reOtpSendFail reOtpErr reOtpExp reOtpVerFail'],
-    ['断开 → 重连 APP', 'step', 'reApp reAppNo reAppFail reAppWeb reAppInstall'],
+    ['断开 → 重连 APP', 'step', 'reApp reAppSelf reAppNo reAppFail reAppWeb reAppInstall'],
     ['更换账号', 'step', 'change changeSame changeUsed changeBusy'],
     ['开自动交易', 'step', 'autoGrant autoGrantNo autoPin autoSms'],
     ['从卖出页进来选账户', 'main', 'pickApp pickOtp'],
@@ -117,7 +117,7 @@ const GROUPS: Record<string, G[]> = {
   '012-2': [
     ['选银行和方式', 'step', 'bank method methodBound methodOtp methodIphone'],
     ['短信方式', 'step', 'pin sms smsPass smsUsed smsUpiUsed smsNoUpi'],
-    ['APP 方式 · 钱包 APP', 'step', 'appPin download downloadFail downloadBad addApp addAppNo addAppUsed addAppInstall'],
+    ['APP 方式 · 钱包 APP', 'step', 'appPin download downloadPerm downloadFail downloadBad addApp addAppNo addAppUsed addAppInstall'],
     ['APP 方式 · H5', 'step', 'appPhone appPhoneUsed appPhoneBan appGo appGoOpen appGoNo appGoFail appGoWeb'],
     ['不能添加', 'warn', 'maint iphone noFlow noFlowFc'],
   ],
@@ -128,7 +128,7 @@ const GROUPS: Record<string, G[]> = {
   ],
   '014': [['记录', 'main', 'all filtered frozen empty'], ['筛选弹层', 'sheet', 'type date']],
   '015': [
-    ['申诉列表', 'main', 'all buy sell endedOnly empty'],
+    ['申诉列表', 'main', 'all noAcc buy sell endedOnly empty'],
     ['重连付款账户', 'step', 'reOtp reOtpSendFail reOtpErr reOtpExp reOtpVerFail reApp reAppNo reAppFail reAppInstall'],
     ['提示和推送', 'done', 'submitted push'],
   ],
@@ -137,12 +137,12 @@ const GROUPS: Record<string, G[]> = {
   '018': [['公告', 'main', 'notice noticeDetail empty'], ['活动', 'main', 'activity activityDetail activityEmpty']],
   '019': [
     ['已登录', 'main', 'home homeNone'],
-    ['提交工单', 'step', 'order form done'],
+    ['提交工单', 'step', 'order form formRe done'],
     ['工单进度', 'main', 'progress progressEmpty push'],
     ['没登录', 'main', 'guest guestForm query'],
   ],
   '021': [
-    ['OTP-UPI', 'main', 'otp otpSent otpFilled otpPass otpLinked otpLinkedOff otpWallet otpLock otpVoucher'],
+    ['OTP-UPI', 'main', 'otp otpNoAcc otpSent otpFilled otpPass otpLinked otpLinkedOff otpWallet otpLock otpVoucher'],
     ['BANK', 'main', 'bank bankFilled bankFail'],
     ['USDT', 'main', 'usdt usdtCopied'],
     ['APP 银行', 'main', 'app appNoCd appCard appUtrReq appIphone'],
@@ -154,8 +154,8 @@ const GROUPS: Record<string, G[]> = {
     ['取消订单', 'step', 'cancelAsk cancel cancelHuman'],
     ['异常', 'warn', 'expired appExpired otpUtrShort loadFail'],
   ],
-  '022': [['匹配流程', 'step', 'matching matched noMatch'], ['取消', 'step', 'cancelAsk cancelOrder']],
-  '023': [['填写和选网络', 'step', 'empty filled net'], ['输入超出范围', 'warn', 'low high'], ['拦截', 'warn', 'usdtPending']],
+  '022': [['匹配流程', 'step', 'matching matched noMatch'], ['取消', 'step', 'cancelAsk cancelBusy cancelOrder']],
+  '023': [['填写和选网络', 'step', 'net empty filled netSwitch netMin netMaint netAllMaint'], ['输入超出范围', 'warn', 'low high'], ['拦截', 'warn', 'usdtPending usdtPendingView']],
   '023-3': [['进行中', 'main', 'u4 u9'], ['已结束', 'done', 'u5 u6 u8']],
   '024-2': [['付商户订单', 'main', 'order'], ['验证', 'step', 'pin sms'], ['填错', 'warn', 'wrong smsErr']],
   '024-4': [['H5 · 点扫码进来', 'main', 'h5 h5Bad'], ['APP · 从扫一扫进来', 'main', 'order empty notFound member']],
@@ -168,7 +168,7 @@ export interface StateView { key: string; code: string; title: string; isNew: bo
 const CODE = /^(?:\d{3} )?([①-⑳][a-z]{0,2}(?:-(?:\d+[a-z]?|空))?)(?=\s)\s*/
 const META = /\d{2}-\d{2}|#\d+|PRD|归档|作废|样式同/
 const NOFIG = /没单独画|同一张图|只在原型里/
-/** 把登记表里的长标题拆成：编号 / 干净的标题 / 是否 12-16、12-17 新改 / 没有单独设计稿的说明。原文放在悬停提示里 */
+/** 把登记表里的长标题拆成：编号 / 干净的标题 / 是否 12-22 新改（标「新」） / 没有单独设计稿的说明。原文放在悬停提示里 */
 export function viewState(s: ProtoState): StateView {
   let t = s.label, noFigma = s.figma ? '' : 'Figma 没有单独画这个状态'
   const code = t.match(CODE)?.[1] || ''
@@ -180,7 +180,7 @@ export function viewState(s: ProtoState): StateView {
     return keep.length ? `（${keep.join('，')}）` : ''
   })
   t = t.replace(/\s*·\s*\d{2}-\d{2}\s*/g, '').replace(/^拦截 · /, '').trim()
-  return { key: s.key, code, title: t, isNew: /12-1[67]/.test(s.label), noFigma, figma: s.figma, raw: s.label }
+  return { key: s.key, code, title: t, isNew: /12-22/.test(s.label), noFigma, figma: s.figma, raw: s.label }
 }
 
 export interface GroupView { name: string; tone: Tone; items: StateView[] }

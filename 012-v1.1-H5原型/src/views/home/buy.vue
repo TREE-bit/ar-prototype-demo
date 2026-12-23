@@ -1,5 +1,5 @@
 <!-- 002 买入（Figma 002 买入）。状态（?s=）：order ② / filter ②b / sold ②c / banks ②d / range ②e / rangeOnly ②f / grab ②g
-     upi ②h / upiInput ②i / upiLow ②j / empty ②-空 / buyPay ②k / levelLock ②l（12-11） -->
+     upi ②h / upiInput ②i / upiLow ②j / empty ②-空 / buyPay ②k / levelLock ②l（12-11）/ rangeFail 按区间没读到笔数（12-22） -->
 <template>
   <div class="page">
     <StatusBar />
@@ -62,21 +62,21 @@
       <!-- 按区间 -->
       <template v-else>
         <div class="row" style="gap:6px">
-          <span class="t12 c2 grow">{{ t('共 {n} 笔可抢 · 点击刷新更新订单', 50) }}</span>
+          <span class="t12 c2 grow">{{ rangeFail ? t('笔数没读到，点刷新重试') : t('共 {n} 笔挂单 · 点击刷新更新订单', 50) }}</span>
           <button class="icon-btn" @click="refresh"><VIcon name="refresh" :size="16" /></button>
         </div>
         <div class="card">
           <template v-for="(r, i) in ranges" :key="i">
             <div v-if="i" class="divider" />
-            <div class="rr row" :class="{ sel: rangeSel === i, dis: !r.count }" @click="r.count && (rangeSel = i)">
-              <span class="radio" :class="{ on: rangeSel === i, dis: !r.count }" />
+            <div class="rr row" :class="{ sel: rangeSel === i, dis: isDis(r) }" @click="!isDis(r) && (rangeSel = i)">
+              <span class="radio" :class="{ on: rangeSel === i, dis: isDis(r) }" />
               <div class="col grow" style="gap:4px">
                 <div class="row" style="gap:8px"><span class="n17">{{ r.label.endsWith('以上') ? t('₹ {n} 以上', '50,000') : r.label }}</span><VTag v-if="r.hot" tone="reward">{{ t('火爆') }}</VTag></div>
-                <span class="n12" :class="r.count ? 'crw' : 'c3'">{{ r.count ? t('奖励 +{n}–{n} ARB', ...r.reward.slice(1).split('–')) : t('暂无挂单') }}</span>
+                <span class="n12" :class="!isDis(r) && r.reward ? 'crw' : 'c3'">{{ rangeFail && !r.reward ? t('点刷新重试') : r.count ? t('奖励 +{n}–{n} ARB', ...r.reward.slice(1).split('–')) : t('暂无挂单') }}</span>
               </div>
               <div class="col" style="align-items:flex-end">
-                <span class="n17" :class="{ c3: !r.count }">{{ r.count }}</span>
-                <span class="t11m c3">{{ t('笔可抢') }}</span>
+                <span class="n17" :class="{ c3: !r.count || rangeFail }">{{ rangeFail ? '—' : r.count }}</span>
+                <span class="t11m c3">{{ t('笔挂单') }}</span>
               </div>
             </div>
           </template>
@@ -93,7 +93,7 @@
     <!-- 底部栏 -->
     <div class="bottom col">
       <!-- 智能抢单悬浮按钮（12-16，替代原来的主卡）：UPI 栏目、按区间、没有抢单资格时不显示 -->
-      <GrabFab v-if="fab" class="fabpos" :rate="rateTxt.replace('%', '')" @click="sheet = 'grab'" />
+      <GrabFab v-if="fab" class="fabpos" :rate="rateTxt.replace('%', '')" @click="startGrab" />
       <template v-if="mode === 'range'">
         <div class="row" style="gap:8px">
           <div class="col grow" style="gap:2px">
@@ -101,7 +101,7 @@
             <span class="n17">{{ ranges[rangeSel].label }}</span>
           </div>
           <div class="col" style="gap:2px;align-items:flex-end">
-            <span class="t12m">{{ t('{n} 笔可抢', ranges[rangeSel].count) }}</span>
+            <span class="t12m">{{ rangeFail ? t('笔数没读到') : t('{n} 笔挂单', ranges[rangeSel].count) }}</span>
             <span class="t11m crw">{{ t('买入奖励 最高 +{n}%', rateTxt.replace('%', '')) }}</span>
           </div>
         </div>
@@ -150,7 +150,7 @@
         <div v-for="o in LIMIT" :key="o.id" class="lm row">
           <span class="col grow" style="gap:4px;min-width:0">
             <span class="row" style="gap:6px"><span class="n17">₹ {{ fmt(o.amt) }}</span><VTag :tone="o.pay ? 'pending' : 'info'">{{ o.pay ? t('待支付') : t('确认中') }}</VTag></span>
-            <span class="t12 c3 ellipsis">{{ t(`${o.w} · ${o.ch} · {n} 下单`, o.at) }}</span>
+            <span class="t12 c3 ellipsis">{{ t(`${o.ch} · {n} 下单`, o.at) }}</span>
           </span>
           <span class="col" style="gap:4px;align-items:flex-end">
             <span class="t12m nowrap" :class="o.pay ? 'cdanger' : 'c2'">{{ o.pay ? t('剩余 {n}', o.left) : t('自动确认中') }}</span>
@@ -214,7 +214,7 @@ import { t } from '@/proto/i18n'
 import { fmt } from '@/proto/fmt'
 import { rem } from '@/proto/px'
 import { nav, proto, toast } from '@/proto/store'
-import { cashierUrl } from '@/proto/grab'
+import { cashierUrl, grabRun } from '@/proto/grab'
 import { channels, orders, upiOrders, ranges, upiBanks } from '@/mock/buy'
 
 const route = useRoute(); const router = useRouter()
@@ -225,7 +225,7 @@ const isUpi = computed(() => ch.value === 'UPI')
 const rate = computed(() => channels.find((c) => c.k === ch.value)!.rate)
 const rateTxt = computed(() => channels.find((c) => c.k === ch.value)!.sub.replace('+', ''))
 const rangeOnly = s === 'rangeOnly'
-const mode = ref<'order' | 'range'>(['range', 'rangeOnly'].includes(s) ? 'range' : 'order')
+const mode = ref<'order' | 'range'>(['range', 'rangeOnly', 'rangeFail'].includes(s) ? 'range' : 'order')
 const fab = computed(() => !isUpi.value && mode.value === 'order' && !noGrab)
 const empty = s === 'empty'
 const sheet = ref('')
@@ -246,7 +246,10 @@ const list = computed<any[]>(() => {
 })
 const sel = ref(s === 'filter' ? 'm3' : isUpi.value ? 'u1' : 'm1')
 const rangeSel = ref(1)
-const refresh = () => toast(t('已刷新'))
+// 12-22：笔数 = 这个区间的全部挂单数；确认是 0 才置灰，读取失败不置灰、提示刷新
+const rangeFail = ref(s === 'rangeFail')
+const isDis = (r: { count: number }) => !rangeFail.value && !r.count
+const refresh = () => { rangeFail.value = false; toast(t('已刷新')) }
 
 // 买入：OTP-UPI / Bank 整笔 → 收银台；UPI → 输入金额
 const cur = ref<any>(upiOrders[0])
@@ -283,6 +286,9 @@ const noGrab = s === 'noGrab'
 // 12-16：从抢单弹层进来的，关掉选付款账户回到抢单弹层；按区间模式 / 点「买入」进来的没有上一步弹层，直接关
 let fromSheet = false
 const payBack = () => { if (fromSheet) sheet.value = 'grab'; fromSheet = false }
+// 12-22：匹配中离开过，进买入页或点悬浮按钮直接回匹配页
+const startGrab = () => { if (grabRun.t0) router.push('/grab'); else sheet.value = 'grab' }
+if (!nav.back && !route.query.s && grabRun.t0) router.replace('/grab')
 const grabPay = () => { fromSheet = false; buyTo.value = ''; buyAmt.value = ''; payStep.value = 'pick' }
 const LIMIT = [
   { id: 'l1', amt: 1200, pay: false, w: 'MobiKwik', ch: 'OTP-UPI', at: '10:58' },
