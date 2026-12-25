@@ -2,7 +2,7 @@
      买入：g1 确认中·UPI 栏目 / g2 已连接 OTP / g3 确认超时·UPI 栏目 / g4 申诉中·已连接付款账户 / g4c 申诉中·还没连接 / g5 确认中·OTP-UPI / g5b 确认中·BANK / g6 确认中·OTP 断连 / g6c 重连 OTP / g6d 确认中·APP 断连（12-16：OTP-UPI / BANK 没有确认超时，g6b 变更 UPI 银行弃用）
            g1c / g1d OTP 确认到账弹层 / g4b 收银台 OTP 申诉 / g10c 失败 / g11 有支付凭证（12-17 去掉系统冻结备注）
            g7 已完成 / g8 支付超时 / g9 取消 / g10c 失败（12-22：只有这一种，不能申诉）
-     子单：h1 待支付 / h2 确认中 / h3 确认中·OTP 断连 / h3b 确认中·APP 断连 / h4 确认超时 / h5 确认超时·OTP 断连 / h6 申诉中（买家发起）/ h7 失败·冻结 / h7b 失败·冻结（联系客服）/ h12 OTP 解冻后复核中（12-11 J #9）
+     子单：h1 待支付 / h2 确认中 / h3 确认中·OTP 断连 / h3b 确认中·APP 断连 / h4 确认超时 / h5 确认超时·OTP 断连 / h6 申诉中（买家发起）/ h7 失败·冻结 / h7b 失败·冻结（联系客服）/ h7k 失败·冻结（账户还连着，12-25）/ h12 解冻后复核中 / h12c 已扣除 / h12d 已解冻（12-25）
            h8 已完成 / h9 支付超时 / h10 取消 / h11 失败
      USDT 买入（023，/usdt/detail?s=&net=BEP20）：u4 确认中 / u5 已完成 / u6 购买失败 / u8 支付超时 / u9 人工审核 -->
 <template>
@@ -15,8 +15,9 @@
         :amount="usdt ? '100.00 USDT' : '₹ ' + fmt(buy ? buyAmt : subAmt)" :desc="t(...C.sub)" :gold="C.gold" />
 
       <div class="card col box">
-        <span class="t14m">{{ C.appeal ? t('申诉进度') : t('订单进度') }}</span>
-        <div class="row steps">
+        <!-- 12-25：USDT 没有进度条，同线上 -->
+        <span v-if="!usdt" class="t14m">{{ C.appeal ? t('申诉进度') : t('订单进度') }}</span>
+        <div v-if="!usdt" class="row steps">
           <template v-for="(st, i) in C.steps" :key="i">
             <span v-if="i" class="ln" :class="{ on: st[1] !== 'off' }" />
             <span class="row st"><span class="dot" :class="st[1]" /><span class="t12 nowrap" :class="{ c3: st[1] === 'off', cdanger: st[1] === 'fail', t12m: st[1] === 'cur' || st[1] === 'fail' }">{{ t(st[0]) }}</span></span>
@@ -43,9 +44,9 @@
 
       <div class="card col box">
         <span class="t14m">{{ t('订单信息') }}</span>
-        <div v-for="f in rows" :key="f[0]" class="row" style="height:20px;gap:8px">
-          <span class="t12 c2 grow">{{ t(f[0]) }}</span>
-          <span class="t12m row" style="gap:4px">{{ /[一-龥]/.test(f[1]) ? t(f[1]) : f[1] }}<button v-if="f[2]" class="row" @click="toast(t('已复制'))"><VIcon name="copy" :size="14" color="#A87A00" /></button></span>
+        <div v-for="f in rows" :key="f[0]" class="row" style="min-height:20px;gap:8px">
+          <span class="t12 c2" :class="{ grow: f[0] !== '冻结原因' }" style="white-space:nowrap">{{ t(f[0]) }}</span>
+          <span class="t12m" :class="f[0] === '冻结原因' ? 'grow' : 'row'" :style="f[0] === '冻结原因' ? 'text-align:right' : 'gap:4px'">{{ /[一-龥]/.test(f[1]) ? t(f[1]) : f[1] }}<button v-if="f[2]" class="row" @click="toast(t('已复制'))"><VIcon name="copy" :size="14" color="#A87A00" /></button></span>
         </div>
         <!-- 12-11 二次确认 #10（K-Q13）：子单详情不放「所属卖单 · 查看卖出详情」跳转 -->
       </div>
@@ -117,7 +118,7 @@ const toAppeal = (st?: string) => router.push({ path: '/order/appeal', query: { 
 const subNo = ((n) => (!n ? 'MS2563024152627' : n.startsWith('MS') ? n : 'MS2563024' + n))((route.query.no as string) || '')
 type Tx = [string, ...(string | number)[]]
 type Step = [string, 'on' | 'cur' | 'fail' | 'off']
-interface Cfg { ch?: string; tag: string; sub: Tx; gold?: boolean; steps: Step[]; tip: [string, string, ...(string | number)[]]; appeal?: boolean; btns?: [string, 'primary' | 'secondary', string][]; foot?: string; noFoot?: boolean; extra?: [string, string][]; acc?: string; noPay?: boolean; icon?: string; mats?: boolean; voucher?: boolean; bank?: boolean; frozen?: boolean }
+interface Cfg { ch?: string; tag: string; sub: Tx; gold?: boolean; steps: Step[]; tip: [string, string, ...(string | number)[]]; appeal?: boolean; btns?: [string, 'primary' | 'secondary', string][]; foot?: string; noFoot?: boolean; extra?: [string, string][]; acc?: string; noPay?: boolean; icon?: string; mats?: boolean; voucher?: boolean; bank?: boolean; frozen?: boolean; why?: number }
 const B4 = (a: Step[1], b: Step[1], c: Step[1], d: Step[1], third = '系统确认'): Step[] => [['创建订单', a], ['付款', b], [third, c], ['完成', d]]
 const U4 = (a: Step[1], b: Step[1], c: Step[1], d: Step[1]): Step[] => [['创建订单', a], ['转账', b], ['链上确认', c], ['完成', d]]
 const S4 = (a: Step[1], b: Step[1], c: Step[1], d: Step[1]): Step[] => [['已匹配', a], ['买家付款', b], ['确认到账', c], ['完成', d]]
@@ -142,11 +143,11 @@ const CFG: Record<string, Cfg> = {
   g10c: { ch: 'OTP-UPI', tag: '失败', sub: ['订单失败'], steps: B4('on', 'on', 'fail', 'off'), tip: ['gray', '系统根据付款流水判定这笔没有到账，订单失败。有疑问请联系客服。'], acc: 'rahul.k@ybl · OTP', foot: '对结果有疑问？' },
   // 12-16 17:42：支付凭证只有奖励订单才有（收银台上传过截图）。12-17：冻结的订单直接失败，去掉「订单已被系统冻结」备注
   g11: { ch: 'OTP-UPI', tag: '确认中', sub: ['买入可得 {n} ARB（含奖励 +{n}%）', fmt(buyAmt + RWD), RATE], gold: true, steps: B4('on', 'on', 'cur', 'off'), tip: ['green', '系统正在通过你的 OTP 协议读取付款流水，自动确认到账，你不需要操作。'], acc: 'rahul.k@ybl · OTP', voucher: true },
-  u4: { ch: 'USDT', tag: '确认中', sub: ['买入可得 {n} ARB', '9,100'], gold: true, steps: U4('on', 'on', 'cur', 'off'), tip: ['green', '平台正在确认这笔链上转账，请耐心等待，不需要操作。'] },
-  u5: { ch: 'USDT', tag: '已完成', sub: ['{n} ARB 已到账', '9,100'], gold: true, steps: U4('on', 'on', 'on', 'on'), tip: ['green', '买入成功，ARB 已到你的可用余额。'] },
-  u6: { ch: 'USDT', tag: '失败', sub: ['订单失败'], steps: U4('on', 'on', 'fail', 'off'), tip: ['gray', '失败原因：平台没有收到你的任何款项'], foot: '对结果有疑问？' },
-  u8: { ch: 'USDT', tag: '支付超时', sub: ['订单已关闭'], steps: U4('on', 'fail', 'off', 'off'), tip: ['gray', '转账时间内没有收到你的 USDT，订单已关闭。如果你已经转账，请联系客服。'], noPay: true, foot: '对结果有疑问？' },
-  u9: { ch: 'USDT', tag: '人工审核', sub: ['人工审核中'], gold: true, steps: U4('on', 'on', 'cur', 'off'), tip: ['yellow', '这笔订单交给人工审核，请耐心等待，结果可以在 USDT 买入记录查看。'], icon: 'hourglass' },
+  u4: { noFoot: true, ch: 'USDT', tag: '确认中', sub: ['买入可得 {n} ARB', '9,100'], gold: true, steps: U4('on', 'on', 'cur', 'off'), tip: ['green', '平台正在确认这笔链上转账，请耐心等待，不需要操作。'] },
+  u5: { noFoot: true, ch: 'USDT', tag: '已完成', sub: ['{n} ARB 已到账', '9,100'], gold: true, steps: U4('on', 'on', 'on', 'on'), tip: ['green', '买入成功，ARB 已到你的可用余额。'] },
+  u6: { ch: 'USDT', tag: '购买失败', sub: ['订单失败'], steps: U4('on', 'on', 'fail', 'off'), tip: ['gray', '失败原因：平台没有收到你的任何款项'], foot: '对结果有疑问？' },
+  u8: { ch: 'USDT', tag: '支付超时', sub: ['订单已关闭'], steps: U4('on', 'fail', 'off', 'off'), tip: ['gray', '转账时间内没有收到你的 USDT，订单已关闭。如果你已经转账，请联系客服。'], noPay: true, noFoot: true },
+  u9: { noFoot: true, ch: 'USDT', tag: '人工审核', sub: ['人工审核中'], gold: true, steps: U4('on', 'on', 'cur', 'off'), tip: ['yellow', '这笔订单交给人工审核，请耐心等待，结果可以在 USDT 买入记录查看。'], icon: 'hourglass' },
   // 12-18 预评审 N14：4 种特殊状态套详情模板（16 人工审核点了不进详情，不在这里）
   g12: { ch: 'UPI 栏目', tag: '金额错误', sub: ['付款金额和订单不一致'], steps: B4('on', 'on', 'fail', 'off'), tip: ['red', '你的付款金额和订单金额不一致，系统没法自动确认。请联系客服处理，不要再次付款。'], foot: '金额不对？', btns: [['联系客服', 'primary', 'service']] },
   g14: { ch: 'UPI 栏目', tag: '放单中', sub: ['订单处理中'], steps: B4('on', 'on', 'cur', 'off'), tip: ['gray', '订单正在处理，完成后自动更新，不用操作。'] },
@@ -160,14 +161,19 @@ const CFG: Record<string, Cfg> = {
   // 12-18 预评审 N08：确认超时重连后状态不变，系统自动确认，没有按钮
   h5b: { tag: '确认超时', sub: ['已重连 · 系统自动确认中'], steps: S4('on', 'on', 'fail', 'off'), tip: ['blue', '已重新连接。这笔子单还是「确认超时」，系统会自动核对到账，不用操作，确认后自动完成。'] },
   h6: { noFoot: true, tag: '申诉中', sub: ['买家已发起申诉'], appeal: true, steps: [['买家申诉', 'on'], ['客服处理', 'cur'], ['完成', 'off']], tip: ['yellow', '买家发起了申诉，客服正在处理，你不需要操作，有疑问可以联系客服。卖家不能发起申诉；如果 OTP 断连，这里会出现重连入口。'], btns: [['联系客服', 'secondary', 'service']] },
-  h7: { frozen: true, tag: '失败', sub: ['已冻结 · OTP 验证收款手机后解冻'], steps: [['子单失败', 'fail'], ['冻结中', 'cur'], ['已解冻', 'off']], tip: ['red', '这笔子单已失败，收款账户的 OTP 协议校验异常，平台已冻结。验证收款手机号后解冻。'], btns: [['OTP 解冻', 'primary', 'unfreeze']] },
+  h7: { why: 1, frozen: true, tag: '失败', sub: ['已冻结 · OTP 验证收款手机后解冻'], steps: [['子单失败', 'fail'], ['冻结中', 'cur'], ['已解冻', 'off']], tip: ['red', '这笔子单已失败，收款账户的 OTP 协议校验异常，平台已冻结。验证收款手机号后解冻。'], btns: [['OTP 解冻', 'primary', 'unfreeze']] },
   // 12-17 23:03：收款账户是 APP 且断连 → 先去银行 APP 登录，登录成功自动提交解冻；账户还连着时点解冻直接提交（同线上）
-  h7d: { frozen: true, tag: '失败', sub: ['已冻结 · 登录银行 APP 后解冻'], steps: [['子单失败', 'fail'], ['冻结中', 'cur'], ['已解冻', 'off']], tip: ['red', '这笔子单已失败，收款账户的 APP 协议校验异常，平台已冻结。去银行 APP 登录这个收款账户后解冻。'], acc: 'rahul.k@ybl · APP', btns: [['APP 解冻', 'primary', 'reApp']] },
+  h7d: { why: 1, frozen: true, tag: '失败', sub: ['已冻结 · 登录银行 APP 后解冻'], steps: [['子单失败', 'fail'], ['冻结中', 'cur'], ['已解冻', 'off']], tip: ['red', '这笔子单已失败，收款账户的 APP 协议校验异常，平台已冻结。去银行 APP 登录这个收款账户后解冻。'], acc: 'rahul.k@ybl · APP', btns: [['APP 解冻', 'primary', 'reApp']] },
   // 12-16（K1-192）：按钮由问题单接口返回；5 种原因只能联系客服：买家没提交 UTR、买家无法提交 UTR、收款 UPI 有误、系统流水问题、买家订单失败后又申诉
-  h7b: { frozen: true, tag: '失败', sub: ['已冻结 · 需要客服核实后解冻'], steps: [['子单失败', 'fail'], ['冻结中', 'cur'], ['已解冻', 'off']], tip: ['red', '这笔子单已失败，这笔收款需要客服核实，平台已冻结。请联系客服处理。'], btns: [['联系客服', 'primary', 'service']] },
-  h12: { tag: '复核中', sub: ['解冻已提交 · 系统正在复核'], steps: [['子单失败', 'fail'], ['复核中', 'cur'], ['已解冻', 'off']], tip: ['blue', '解冻已提交，系统正在复核这笔资金：复核到你已收到钱 → 资金扣除、子单失败；没收到 → 解冻并退回卖单。结果可以回到这里查看。'], icon: 'hourglass' },
+  // 12-25：账户还连着 → 点「解冻」直接提交
+  h7k: { frozen: true, why: 3, tag: '失败', sub: ['已冻结 · 点「解冻」提交复核'], steps: [['子单失败', 'fail'], ['冻结中', 'cur'], ['已解冻', 'off']], tip: ['red', '这笔子单已失败，资金已冻结。点「解冻」后，系统会复核这笔钱有没有到账。'], btns: [['解冻##按钮', 'primary', 'submitUnfreeze']] },
+  h7b: { why: 5, frozen: true, tag: '失败', sub: ['已冻结 · 需要客服核实后解冻'], steps: [['子单失败', 'fail'], ['冻结中', 'cur'], ['已解冻', 'off']], tip: ['red', '这笔子单已失败，这笔收款需要客服核实，平台已冻结。请联系客服处理。'], btns: [['联系客服', 'primary', 'service']] },
+  h12: { why: 1, tag: '复核中', sub: ['解冻已提交 · 系统正在复核'], steps: [['子单失败', 'fail'], ['复核中', 'cur'], ['已解冻', 'off']], tip: ['blue', '解冻已提交，系统正在复核这笔资金：复核到你已收到钱 → 资金扣除、子单失败；没收到 → 解冻并退回卖单。结果可以回到这里查看。'], icon: 'hourglass' },
   // 12-18 预评审 N06：复核时账户又断开 → 解冻失败，只能联系客服
-  h12b: { frozen: true, tag: '失败', sub: ['解冻失败 · 请联系客服'], steps: [['子单失败', 'fail'], ['冻结中', 'on'], ['解冻失败', 'fail']], tip: ['red', '解冻没有成功：复核时收款账户又断开了，资金还在冻结。请联系客服处理，不能自己再次解冻。'], btns: [['联系客服', 'primary', 'service']] },
+  // 12-25：复核完的 2 种结果，没有按钮
+  h12c: { why: 1, tag: '失败', sub: ['已扣除'], steps: [['子单失败', 'fail'], ['复核中', 'on'], ['已扣除', 'on']], tip: ['gray', '系统复核到你已收到这笔钱，资金已扣除'], foot: '对结果有疑问？' },
+  h12d: { why: 3, tag: '失败', sub: ['已解冻'], steps: [['子单失败', 'fail'], ['复核中', 'on'], ['已解冻', 'on']], tip: ['green', '系统复核没有查到这笔到账，{n} ARB 已解冻。', fmt(subAmt)] },
+  h12b: { why: 1, frozen: true, tag: '失败', sub: ['解冻失败 · 请联系客服'], steps: [['子单失败', 'fail'], ['冻结中', 'on'], ['解冻失败', 'fail']], tip: ['red', '解冻没有成功：复核时收款账户又断开了，资金还在冻结。请联系客服处理，不能自己再次解冻。'], btns: [['联系客服', 'primary', 'service']] },
   // 12-18 预评审 N18：问题单接口只有近 60 天，查不到冻结原因时统一兜底
   h7n: { frozen: true, tag: '失败', sub: ['已冻结'], steps: [['子单失败', 'fail'], ['冻结中', 'cur'], ['已解冻', 'off']], tip: ['red', '这笔子单已冻结，请联系客服处理。'], btns: [['联系客服', 'primary', 'service']] },
   h8: { tag: '已完成', sub: ['已到账 · 奖励 {n} ARB 已发放', 9], gold: true, steps: S4('on', 'on', 'on', 'on'), tip: ['green', '买家付款已到账，你已经完成了本次交易。'], acc: 'rahul.k@ybl · APP' },
@@ -175,18 +181,20 @@ const CFG: Record<string, Cfg> = {
   h10: { tag: '取消', sub: ['{n} ARB 已退回卖单', fmt(subAmt)], steps: [['已匹配', 'on'], ['已取消', 'fail']], tip: ['gray', '买家取消了订单，{n} ARB 已退回卖单继续匹配。', fmt(subAmt)], acc: 'rahul.k@ybl · APP' },
   h11: { tag: '失败', sub: ['{n} ARB 已退回卖单', fmt(subAmt)], steps: S4('on', 'on', 'fail', 'off'), tip: ['gray', '系统根据银行流水判定这笔没有到账，子单失败，{n} ARB 已退回卖单继续匹配。', fmt(subAmt)], acc: 'rahul.k@ybl · APP', foot: '对结果有疑问？' },
 }
+// 冻结原因（12-25）：子单详情写大白话，编号同后端 FreezeReasonEnum（没有 2、8）；查不到原因时不显示这一行
+const WHY: Record<number, string> = { 1: '收款账户断开太久，没有及时重连', 3: '银行记录还在处理', 4: '买家还没提交付款编号（UTR）', 5: '买家提交不了付款编号（UTR）', 6: '收款 UPI 和订单对不上', 7: '系统暂时读不到银行记录', 9: '买家在订单失败后又提交了申诉' }
 const C = CFG[s] || CFG[buy ? 'g1' : 'h2']
 if (qch) C.ch = qch
-const TONE: Record<string, 'info' | 'danger' | 'pending' | 'success' | 'neutral'> = { '金额错误': 'danger', '放单中': 'info', '确认中': 'info', '人工审核': 'pending', '确认超时': 'danger', '申诉中': 'pending', '待支付': 'pending', '已完成': 'success', '支付超时': 'neutral', '取消': 'neutral', '失败': 'neutral', '复核中': 'info' }
+const TONE: Record<string, 'info' | 'danger' | 'pending' | 'success' | 'neutral'> = { '购买失败': 'danger', '金额错误': 'danger', '放单中': 'info', '确认中': 'info', '人工审核': 'pending', '确认超时': 'danger', '申诉中': 'pending', '待支付': 'pending', '已完成': 'success', '支付超时': 'neutral', '取消': 'neutral', '失败': 'neutral', '复核中': 'info' }
 const IC: Record<string, string> = { '申诉中': 'appeal', '支付超时': 'history', '复核中': 'hourglass' }
 // 收款地址（12-16 17:42）：UPI 显示 UPI ID，银行卡显示账号 / IFSC / 银行名称 / 收款人姓名，都来自 BuyOrderDetailsVo
 const rows = computed<[string, string, boolean?][]>(() => {
   if (usdt) {
-    const u: [string, string, boolean?][] = [['订单号', 'MR32324848484', true], ['买入通道', 'USDT'], ['转账网络', `USDT-${net}`], ['转账金额', '100.00 USDT'], ['汇率', `1 USDT = ${net === 'BEP20' ? 89 : 91} ARB`], ['下单时间', '2026-12-03 11:20']]
+    const u: [string, string, boolean?][] = [['转账金额', '100.00 USDT'], ['买入数量', `${net === 'BEP20' ? '8,900' : '9,100'} ARB`], ['奖励', `${net === 'BEP20' ? 89 : 91} ARB`], ['汇率', `1 USDT = ${net === 'BEP20' ? 89 : 91} ARB`], ['订单号', 'MR32324848484', true], ['下单时间', '2026-12-03 11:20']]
     if (!C.noPay) u.push(['支付时间', '2026-12-03 11:24'])
     return u
   }
-  if (!buy) return [['子单号', subNo, true], ['收款账户', C.acc || 'rahul.k@ybl · OTP'], ['UTR', '2023112700023', true], ['奖励', '9 ARB'], ['创建时间', '2026-11-29 14:58:30']]
+  if (!buy) return [['子单号', subNo, true], ['收款账户', C.acc || 'rahul.k@ybl · OTP'], ['UTR', '2023112700023', true], ['奖励', '9 ARB'], ...(C.why ? [['冻结原因', WHY[C.why]] as [string, string]] : []), ['创建时间', '2026-11-29 14:58:30']]
   const r: [string, string, boolean?][] = [['订单号', 'MS2563024152623', true], ['买入通道', C.ch!], ['收款方式', C.bank ? '银行卡' : 'UPI'], ...(C.bank ? BANK_ADDR : UPI_ADDR)]
   if (C.acc) r.push(['付款账户', C.acc])
   r.push(C.noPay ? ['UTR', '付款后填写'] : ['UTR', '2023112700023', true], ['交易奖励', `+${RWD} ARB`], ['创建时间', '2026-11-29 13:40:12'])
@@ -217,6 +225,7 @@ const act = (a: string) => {
   else if (a === 'reOtpBuy') openOtp(t('连接付款账户'), otpText('rahul.k@ybl', '98****1234'), 'g5', '连接成功')
   else if (a === 'reOtpSub') openOtp(t('连接收款账户'), otpText('98****1234@paytm', '98****1234'), s === 'h5' ? 'h5b' : 'h2', '连接成功') // 12-18 N08：确认超时重连后不回确认中
   else if (a === 'unfreeze') openOtp(t('OTP 解冻'), t('验证码已发送到这个收款账户绑定的手机 {n}****{n}，验证通过后解冻。', 98, 1234), 'h12', '已提交解冻，系统复核中')
+  else if (a === 'submitUnfreeze') go('h12', '已提交解冻，系统复核中')
   else if (a === 'reApp') sheet.value = 'app'
   else if (a === 'payAcc') sheet.value = 'payAcc'
   else if (a === 'appeal') toAppeal()

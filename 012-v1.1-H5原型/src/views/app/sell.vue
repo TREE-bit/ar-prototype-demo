@@ -142,7 +142,6 @@
         <span class="row" style="gap:8px">
           <span class="kv col"><span class="t12 c3">{{ t('到账笔数') }}</span><span class="t14m">{{ t('{n}–{n} 笔', ...o.n.replace(' 笔', '').split('–')) }}</span></span>
           <span class="kv col"><span class="t12 c3">{{ t('卖出时间') }}</span><span class="t14m">{{ t('{n}–{n} 分钟', ...o.time.replace(' 分钟', '').split('–')) }}</span></span>
-          <span class="kv col"><span class="t12 c3">{{ t('预计收益') }}</span><span class="t14m crw">{{ o.gain }}</span></span>
         </span>
       </button>
       <span class="t12 c3">{{ t('所有预计数据以实际为准') }}</span>

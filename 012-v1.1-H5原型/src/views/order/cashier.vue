@@ -207,7 +207,7 @@
     <CancelBuySheet :show="sheet === 'cancel'" :amount="amount" :init="s === 'cancel' || s === 'cancelHuman' ? 'UPI 账号错误' : ''" :human="s === 'cancelHuman'" @close="sheet = ''" @done="cancelled" />
 
     <!-- ⑮-16d 付款账户在银行 APP 里没登录（12-17 统一用 AppConnectSheet） -->
-    <AppConnectSheet :show="sheet === 'login'" role="pay" :upi="wallet.upi || 'rahul.k@ybl'" :bank="wallet.name" @close="sheet = ''" @done="logged = true; sheet = ''; goPay()" />
+    <AppConnectSheet :show="sheet === 'login'" role="pay" :upi="wallet.upi || 'rahul.k@ybl'" :bank="wallet.name" :phone="s === 'appLoginNoPhone' ? '' : undefined" @close="sheet = ''" @done="logged = true; sheet = ''; goPay()" />
 
     <!-- 唤醒失败（12-17 19:02，仅 H5）：3 秒没切走或被浏览器退回网页。钱包 APP 唤醒前先查本机，没装弹 ⑮-16d 的「需要先安装」 -->
     <WakeFailSheet :show="sheet === 'wakeFail'" role="pay" :web="s === 'appWakeWeb'" :name="wallet.name" @close="sheet = ''" @download="sheet = 'dl'" @retry="sheet = ''; goPay()" />
@@ -386,6 +386,7 @@ const init: Record<string, () => void> = {
   usdtCopied: () => copyAddr(),
   appLogin: () => (sheet.value = 'login'),
   appLoginNo: () => (sheet.value = 'login'),
+  appLoginNoPhone: () => (sheet.value = 'login'),
   appLoginFail: () => (sheet.value = 'login'),
   appWakeFail: () => { logged.value = true; sheet.value = 'wakeFail' },
   appWakeWeb: () => (sheet.value = 'wakeFail'),

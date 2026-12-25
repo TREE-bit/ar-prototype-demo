@@ -134,7 +134,7 @@ const hms = computed(() => [Math.floor(left.value / 3600), Math.floor(left.value
 // 状态条：底色、图标跟母单状态走（Figma v11/SellStatusHead 1042:2164）
 const HEAD = { 匹配中: { c: 'info', icon: 'refresh' }, 匹配超时: { c: 'ink', icon: 'history' }, 超时待完结: { c: 'pending', icon: 'hourglass' }, 部分成功: { c: 'pending', icon: 'flag' }, 已完成: { c: 'success', icon: 'check' }, 失败: { c: 'neutral', icon: 'close' } } as const
 // 点子单进子单详情（④h），按状态对应；返回回到这里（12-16）
-const TODO_SUB = { appeal: 'h6', frozen: 'h7', frozenApp: 'h7d', frozenCs: 'h7b', timeout: 'h5' } as const
+const TODO_SUB = { appeal: 'h6', frozen: 'h7', frozenApp: 'h7d', frozenOk: 'h7k', frozenCs: 'h7b', timeout: 'h5' } as const
 const ROW_SUB = { 确认中: 'h2', 待支付: 'h1', 复核中: 'h12', 已完成: 'h8', 支付超时: 'h9', 取消: 'h10', 失败: 'h11' } as const
 const ROW_TONE = { 确认中: 'info', 待支付: 'pending', 复核中: 'info', 已完成: 'success', 支付超时: 'neutral', 取消: 'neutral', 失败: 'neutral' } as const
 const openSub = (k: string, x: { amount: number; no: string }) => go(`/order/sub?s=${k}&amt=${x.amount}&no=${x.no}`)
@@ -169,7 +169,9 @@ const otpFor = ref<SubTodo>()
 const todoAct = (x: SubTodo) => {
   if (x.kind === 'appeal') return toast(t('已打开 LiveChat')) // 申诉中开在线客服，冻结单进工单
   if (x.kind === 'frozenCs') return go('/helpCenter')
-  otpFor.value = x; sheet.value = x.kind === 'frozenApp' ? 'app' : 'otp'
+  otpFor.value = x
+  if (x.kind === 'frozenOk') return otpDone() // 账户还连着，直接提交（12-25）
+  sheet.value = x.kind === 'frozenApp' ? 'app' : 'otp'
 }
 const otpDesc = computed(() => otpFor.value?.kind === 'frozen'
   ? t('验证码已发送到这个收款账户绑定的手机 {n}****{n}，验证通过后解冻。', ...ORDER.phone)

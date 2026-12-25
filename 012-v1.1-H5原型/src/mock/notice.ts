@@ -16,6 +16,6 @@ export const MSGS = reactive<Msg[]>([
 ])
 export const unread = computed(() => MSGS.filter((m) => !m.read).length)
 // 工单结果（019 ⑬-10 横幅点进来展开这条，12-22：没有跳工单进度的按钮）
-export const TICKET_MSG: Msg = { id: 'mt', cat: '账户', title: '工单结果通知', time: ['现在'], full: '2026-12-01 17:05:12', body: ['你的「我的 UPI ID 已被封禁」工单已处理：已解除禁用。'], read: false }
+export const TICKET_MSG: Msg = { id: 'mt', cat: '交易', title: '工单结果通知', time: ['现在'], full: '2026-12-01 17:05:12', body: ['你的「我的 UPI ID 已被封禁」工单已处理：已解除禁用。'], read: false }
 // 新消息（⑪e 顶部横幅）
 export const NEW_MSG: Msg = { id: 'm0', cat: '账户', title: '商户通道恢复通知', time: ['现在'], full: '2026-12-01 17:02:30', body: ['你关联商户的支付通道已恢复，可以继续卖出。'], read: false }

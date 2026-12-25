@@ -26,6 +26,8 @@
             <span class="col grow" style="gap:8px;min-width:0">
               <span class="row" style="gap:6px"><span class="n14 b">{{ fmt(r.usdt, 2) }} USDT</span><VTag tone="neutral">{{ r.net }}</VTag><span class="grow" /><span class="t12m" :class="'s-' + ST[r.st].tone">{{ t(r.st) }}</span></span>
               <span class="row"><span class="t12 c3 grow">{{ t('数量') }}</span><span class="n14 b">{{ fmt(r.usdt * (r.net === 'BEP20' ? 89 : 91)) }} ARB</span></span>
+              <!-- 12-25：有奖励才显示，同线上 -->
+              <span v-if="REWARD && r.st === '已完成'" class="row"><span class="t12 c3 grow">{{ t('奖励') }}</span><span class="n12 cbt">{{ fmt(r.usdt * (r.net === 'BEP20' ? 89 : 91) * REWARD / 100) }} ARB</span></span>
               <span class="row"><span class="t12 c3 grow">{{ t('时间') }}</span><span class="n12 c2">{{ r.at }}</span></span>
               <span class="row"><span class="t12 c3 grow">{{ t('订单号') }}</span><span class="n12 c2">{{ r.no }}</span><button class="row" style="margin-left:4px" @click.stop="toast(t('已复制'))"><VIcon name="copy" :size="14" color="#6B727C" /></button></span>
             </span>
@@ -46,7 +48,7 @@ import VIcon from '@/components/v11/VIcon.vue'
 import VTag from '@/components/v11/VTag.vue'
 import trx from '@/assets/svg/trx.svg'
 import bnb from '@/assets/svg/bnb.svg'
-import { RECORDS, ST } from '@/mock/usdt'
+import { RECORDS, REWARD, ST } from '@/mock/usdt'
 import { t } from '@/proto/i18n'
 import { dayKey, fmt } from '@/proto/fmt'
 import { toast } from '@/proto/store'

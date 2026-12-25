@@ -42,6 +42,7 @@ const routes = [
   { path: '/task/rewards', component: () => import('@/views/task/rewards.vue'), meta: { no: '006-4' } },
   { path: '/usdt/recharge', component: () => import('@/views/usdt/recharge.vue'), meta: { no: '023' } },
   { path: '/usdt/record', component: () => import('@/views/usdt/record.vue'), meta: { no: '023-2' } },
+  { path: '/usdt/recharge/success', component: () => import('@/views/usdt/success.vue'), meta: { no: '023-4' } },
   { path: '/usdt/detail', component: () => import('@/views/order/detail.vue'), meta: { no: '023-3' } },
   { path: '/scan', component: () => import('@/views/pay/scan.vue'), meta: { no: '024' } },
   { path: '/scan/transfer', component: () => import('@/views/pay/transfer.vue'), meta: { no: '024-2' } },

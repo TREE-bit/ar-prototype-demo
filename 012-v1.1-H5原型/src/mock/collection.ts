@@ -23,7 +23,7 @@ export const OTP_ACCS: OtpAcc[] = [
 
 // 17 家银行（12-22 H5-R2-05 加最后 3 家；图标和卡面是占位，等设计给正式素材）：品牌色渐变（左→右）、买入 / 卖出是否支持（后台按银行下发）；maint = 维护中，ios = iPhone 不支持，installed = 已经装好银行 APP，添加时跳过下载（演示）
 export interface Bank { key: string; name: string; g: [string, string]; buy: boolean; sell: boolean; upi: string; maint?: boolean; ios?: boolean; installed?: boolean; app?: boolean; noWake?: boolean }
-// noWake = 没有唤起链接，登录弹框只有「已登录，继续」
+// noWake = 没有唤起链接，登录弹框只有「已登录，继续」。Airtel 拿到链接和安卓包名之前也按这个做（12-25），原型画的是拿到以后的样子
 // app = 支持 APP 方式（后端按银行返回，线上同字段；这里是演示数据，以后台为准），没有的只能选短信验证
 const APP_BANKS = ['airtel', 'paytm', 'freecharge', 'jio', 'mobikwik', 'phonepe', 'moneyview', 'paytmbiz', 'bharatpebiz']
 export const BANK_LIST: Bank[] = [

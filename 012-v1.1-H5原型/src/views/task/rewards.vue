@@ -31,7 +31,7 @@
             <div v-if="i" class="hr" />
             <div class="lr row">
               <span class="ic" :class="r.icon"><VIcon :name="r.icon" :size="18" /></span>
-              <span class="col grow" style="gap:2px;min-width:0"><span class="t14m">{{ t(...r.name) }}</span><span class="t12 c2">{{ t(r.kind) }} · {{ r.at }}</span></span>
+              <span class="col grow" style="gap:2px;min-width:0"><span class="t14m">{{ t(...r.name) }}</span><span class="t12 c2">{{ r.at }}</span></span>
               <span class="n14 cbt">+{{ r.amt }} ARB</span>
             </div>
           </template>

@@ -31,6 +31,6 @@ export const BLOCKS: Record<string, Block> = {
   kycTomorrow: { title: '今天认证失败次数已满', desc: '请明天再试，或联系客服人工认证', tone: 'danger', btn: '联系客服', link: '我知道了', act1: 'cs', figma: '17-163378' },
   // 023 USDT：12-17 查后端 UsdtBuyServiceImpl，下单只拦「有没完成的 USDT 订单」（1027）；不查实名（1075）、没有取消 / 失败次数的倒计时限制（1008）
   usdtPending: { title: '订单还没完成', desc: '你还有一笔没完成的买入订单，请先完成', icon: 'hourglass', btn: '去支付', link: '我知道了', act1: '/order/cashier?s=usdt', figma: '17-219745' },
-  // 12-22：待支付 →「去支付」进收银台；其他状态（确认中、人工审核等）→「查看订单」进详情
-  usdtPendingView: { title: '订单还没完成', desc: '你还有一笔买入订单在处理中，有结果后才能再下单', icon: 'hourglass', btn: '查看订单', link: '我知道了', act1: '/usdt/detail?s=u4', figma: '32-67834' },
+  // 12-22：待支付 →「去支付」进收银台；其他状态（确认中、人工审核等）→ 只有「我知道了」（12-25 同线上）
+  usdtPendingView: { title: '订单还没完成', desc: '你还有一笔买入订单在处理中，有结果后才能再下单', icon: 'hourglass', btn: '我知道了', figma: '32-67834' },
 }

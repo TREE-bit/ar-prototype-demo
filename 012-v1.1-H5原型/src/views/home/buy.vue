@@ -38,7 +38,7 @@
         <template v-else-if="!empty && list.length">
           <div class="row" style="gap:6px">
             <span class="t12 c2 grow">{{ filter ? t('{n} 笔可买（{n}）· 点击刷新更新订单', list.length, filters[filter].label) : t('{n} 笔可买 · 点击刷新更新订单', list.length) }}</span>
-            <button class="row t12m cbt" style="gap:2px" @click="asc = !asc">{{ asc ? t('金额从低到高') : t('金额从高到低') }}<VIcon name="chevron-down" :size="14" /></button>
+            <button class="row t12m cbt" style="gap:2px" @click="ord = (ord + 1) % 3">{{ t(ORD[ord]) }}<VIcon name="chevron-down" :size="14" /></button>
           </div>
           <div class="card">
             <template v-for="(o, i) in list" :key="o.id">
@@ -62,7 +62,7 @@
       <!-- 按区间 -->
       <template v-else>
         <div class="row" style="gap:6px">
-          <span class="t12 c2 grow">{{ rangeFail ? t('笔数没读到，点刷新重试') : t('共 {n} 笔挂单 · 点击刷新更新订单', 50) }}</span>
+          <span class="t12 c2 grow">{{ rangeFail ? t('笔数没读到，点刷新重试') : t('共 {n} 笔挂单 · 点击刷新更新订单', ranges[rangeSel]?.count || 0) }}</span>
           <button class="icon-btn" @click="refresh"><VIcon name="refresh" :size="16" /></button>
         </div>
         <div class="card">
@@ -236,13 +236,15 @@ const pickChannel = (k: string) => { if (k === 'USDT') { router.push('/usdt/rech
 const R = (a: number, b: number) => (n: number) => n >= a && n < b
 const filters = [{ label: '全部', f: () => true }, { label: '100–1K', f: R(100, 1000) }, { label: '1–3K', f: R(1000, 3000) }, { label: '3–5K', f: R(3000, 5000) }, { label: '5–10K', f: R(5000, 10000) }, { label: '10K+', f: R(10000, Infinity) }]
 const filter = ref(s === 'filter' ? 5 : 0)
-const asc = ref(s === 'filter')
+// 12-25（同线上）：默认随机、优先单在前（示例数据就是打乱的），点一下按金额高→低，再点低→高，再点回默认
+const ORD = ['默认排序', '金额从高到低', '金额从低到高']
+const ord = ref(s === 'filter' ? 2 : 0)
 const sold = ref(s === 'sold' ? '36,510' : '')
 const gone = ref<string[]>(s === 'sold' ? ['m2'] : [])
 const list = computed<any[]>(() => {
   const src: any[] = isUpi.value ? upiOrders : orders
   const l = src.filter((o) => !gone.value.includes(o.id) && filters[filter.value].f(o.amount))
-  return asc.value ? [...l].sort((a, b) => a.amount - b.amount) : l
+  return ord.value ? [...l].sort((a, b) => (ord.value === 2 ? 1 : -1) * (a.amount - b.amount)) : l
 })
 const sel = ref(s === 'filter' ? 'm3' : isUpi.value ? 'u1' : 'm1')
 const rangeSel = ref(1)

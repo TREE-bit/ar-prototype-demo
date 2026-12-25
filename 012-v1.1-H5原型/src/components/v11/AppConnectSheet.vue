@@ -18,7 +18,7 @@
     <button v-if="otp && cur !== 'install'" class="t14m cbt" style="height:32px;flex:none" @click="$emit('otp')">{{ t('改用 OTP 验证') }}</button>
     <button v-if="link" class="t14m c2" style="height:32px;flex:none" @click="linkAct">{{ link }}</button>
   </BottomSheet>
-  <WakeFailSheet :show="show && over === 'fail'" :name="bank" :web="web" :swap="swap" :role="role" @close="$emit('close')" @download="over = 'dl'" @retry="over = ''; wake()" @swap="$emit('swap')" />
+  <WakeFailSheet :show="show && over === 'fail'" :name="bank" :web="web" @close="$emit('close')" @download="over = 'dl'" @retry="over = ''; wake()" />
   <AppDownloadSheet :show="show && over === 'dl'" :bank="bankKey" :name="bank" @close="over = ''" @installed="over = ''; step = 'login'; opened = 0" />
 </template>
 <script setup lang="ts">
@@ -57,12 +57,13 @@ const x = computed(() => {
   const open = b(t('打开 PhonePe')); const ph = nb(props.phone)
   if (cur.value === 'install') return { title: b(t('需要先安装 PhonePe')), desc: b(props.add && !props.reg ? t('要装 AR 钱包提供的 PhonePe，再用收款的手机号登录。') : t('要装 AR 钱包提供的 PhonePe，再用 {phone} 登录。', ph)), btn: b(t('去下载 PhonePe')) }
   if (props.grant) return { title: b(t('先在 PhonePe 授权')), desc: b(t('打开 PhonePe 按提示授权，才能开启自动交易。')), btn: open }
-  const go = b(props.add && !props.reg ? t('打开 AR 钱包提供的 PhonePe，用收款的手机号登录，再回到这里。') : t('打开 AR 钱包提供的 PhonePe，用 {phone} 登录，再回到这里。', ph))
-  const self = b(t('{upi} 已断连。请自己打开 PhonePe，用 {phone} 登录，再回到这里。', props.upi, ph))
+  const noPh = props.role === 'pay' && !props.phone // 付款账户没有手机号（12-25）
+  const go = b(noPh ? t('打开 AR 钱包提供的 PhonePe，登录这个付款账户，再回到这里。') : props.add && !props.reg ? t('打开 AR 钱包提供的 PhonePe，用收款的手机号登录，再回到这里。') : t('打开 AR 钱包提供的 PhonePe，用 {phone} 登录，再回到这里。', ph))
+  const self = b(noPh ? t('请自己打开 PhonePe，登录这个付款账户，再回到这里。') : t('{upi} 已断连。请自己打开 PhonePe，用 {phone} 登录，再回到这里。', props.upi, ph))
   if (manual.value) return { title: b(cur.value === 'notLogged' && !props.hint ? t('还没检测到 PhonePe 登录') : props.add ? t('请登录 PhonePe') : props.role === 'pay' ? t('请在 PhonePe 登录付款账户') : t('请在 PhonePe 登录收款账户')), desc: props.add ? b(t('请自己打开 PhonePe，用收款的手机号登录，再回到这里。')) : self, btn: open }
   if (cur.value === 'notLogged' && !props.hint) return { title: b(t('还没检测到 PhonePe 登录')), desc: go, btn: open }
   if (props.add) return { title: b(t('请登录 PhonePe')), desc: go, btn: open }
-  return { title: b(props.role === 'pay' ? t('请在 PhonePe 登录付款账户') : t('请在 PhonePe 登录收款账户')), desc: b(t('{upi} 已断连。打开 AR 钱包提供的 PhonePe，用 {phone} 登录，再回到这里。', props.upi, ph)), btn: open }
+  return { title: b(props.role === 'pay' ? t('请在 PhonePe 登录付款账户') : t('请在 PhonePe 登录收款账户')), desc: noPh ? go : b(t('{upi} 已断连。打开 AR 钱包提供的 PhonePe，用 {phone} 登录，再回到这里。', props.upi, ph)), btn: open }
 })
 // 最下面的文字按钮：H5 = 去下载；钱包 APP 能查到装没装，不用给下载，换成换账户 / 稍后
 const link = computed(() => (proto.end !== 'app' && !props.grant ? t('还没装？去下载') : props.swap ? (props.role === 'pay' ? t('换一个付款账户') : t('换一个收款账户')) : cur.value === 'install' ? (props.add ? t('稍后再去') : t('稍后再连接')) : ''))

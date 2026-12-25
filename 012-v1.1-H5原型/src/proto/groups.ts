@@ -51,7 +51,7 @@ const GROUPS: Record<string, G[]> = {
   '003-1': [
     ['进行中的母单', 'main', 'new matching timeout timeoutEnd autoRe'],
     ['撤单 / 重新卖出', 'step', 'timeoutCancel cancelLimit resell resellAppNo resellAppFail resellAppInstall resellOtp resellOtpSendFail resellOtpErr resellOtpExp resellOtpVerFail'],
-    ['已结束的母单', 'done', 'endedDone endedFrozen endedFail'],
+    ['已结束的母单', 'done', 'endedDone endedFrozen endedFrozenOk endedFail'],
   ],
   '004': [
     ['不同会员看到的', 'main', 'new pin pinOpen v3 nick vip quick'],
@@ -77,11 +77,11 @@ const GROUPS: Record<string, G[]> = {
   ],
   '005-2': [
     ['进行中', 'main', 'h1 h2 h3 h3SendFail h3Err h3Exp h3VerFail h3b h3bApp h3bAppNo h3bAppFail h3bAppInstall h4 h5 h6'],
-    ['失败并冻结', 'warn', 'h7 h7c h7d h7dApp h7dOtp h7dNo h7dAppNo h7dAppFail h7dAppInstall h7b h12'],
+    ['失败并冻结', 'warn', 'h7 h7c h7d h7dApp h7dOtp h7dNo h7dAppNo h7dAppFail h7dAppInstall h7k h7b h12 h12b h12c h12d'],
     ['已结束', 'done', 'h8 h9 h10 h11'],
   ],
   '006': [
-    ['任务和奖励', 'main', 'claim claimed claimPart done'],
+    ['任务和奖励', 'main', 'claim claimed claimPart claimMiss done'],
     ['不同会员看到的', 'main', 'lv0 lv8 quick'],
     ['VIP 栏目', 'main', 'vipLock vipApply noKyc isVip'],
     ['邀请', 'sheet', 'invite inviteImg inviteLink inviteApp'],
@@ -146,7 +146,7 @@ const GROUPS: Record<string, G[]> = {
     ['BANK', 'main', 'bank bankFilled bankFail'],
     ['USDT', 'main', 'usdt usdtCopied'],
     ['APP 银行', 'main', 'app appNoCd appCard appUtrReq appIphone'],
-    ['APP 银行 · 打不开或没登录', 'step', 'appWakeFail appWakeWeb appLogin appLoginNo appLoginFail appLoginInstall'],
+    ['APP 银行 · 打不开或没登录', 'step', 'appWakeFail appWakeWeb appLogin appLoginNo appLoginNoPhone appLoginFail appLoginInstall'],
     ['买入 UPI（内部商户）', 'main', 'upi upiOpened upiCopied'],
     ['付完之后', 'done', 'appConfirm appSuccess appFail'],
     ['提醒弹框', 'sheet', 'otpNotice otpRemind'],
@@ -155,7 +155,7 @@ const GROUPS: Record<string, G[]> = {
     ['异常', 'warn', 'expired appExpired otpUtrShort loadFail'],
   ],
   '022': [['匹配流程', 'step', 'matching matched noMatch'], ['取消', 'step', 'cancelAsk cancelBusy cancelOrder']],
-  '023': [['填写和选网络', 'step', 'net empty filled netSwitch netMin netMaint netAllMaint'], ['输入超出范围', 'warn', 'low high'], ['拦截', 'warn', 'usdtPending usdtPendingView']],
+  '023': [['填写和选网络', 'step', 'empty filled net netSwitch netMin netMaint netAllMaint'], ['输入超出范围', 'warn', 'low high'], ['拦截', 'warn', 'usdtPending usdtPendingView']],
   '023-3': [['进行中', 'main', 'u4 u9'], ['已结束', 'done', 'u5 u6 u8']],
   '024-2': [['付商户订单', 'main', 'order'], ['验证', 'step', 'pin sms'], ['填错', 'warn', 'wrong smsErr']],
   '024-4': [['H5 · 点扫码进来', 'main', 'h5 h5Bad'], ['APP · 从扫一扫进来', 'main', 'order empty notFound member']],

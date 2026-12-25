@@ -1,5 +1,5 @@
 // 003 卖出详情（母单）示意数据，同 Figma ③g ③h ③i ③j ③r
-export type SubKind = 'appeal' | 'frozen' | 'frozenApp' | 'frozenCs' | 'timeout'
+export type SubKind = 'appeal' | 'frozen' | 'frozenApp' | 'frozenOk' | 'frozenCs' | 'timeout'
 export interface SubTodo { id: string; amount: number; no: string; time: string; kind: SubKind }
 export interface SubRow { id: string; amount: number; no: string; time: string; status: '确认中' | '待支付' | '复核中' | '已完成' | '支付超时' | '取消' | '失败' }
 export interface Acc { upi: string; bank: string; proto: 'APP' | 'OTP'; ok: boolean }
@@ -41,6 +41,8 @@ export const details: Record<string, () => SellDetail> = {
   endedFrozen: () => ({ status: '部分成功', total: 20000, sold: 14000, done: 4, matched: 14000, subCount: 6, acc: OTP_ACC(), id: '159840', date: [11, 29, '09:55'], mins: 380,
     todo: [TODO_ALL[1], { id: 's9', amount: 2000, no: 'MS2563024152602', time: '10:40', kind: 'frozenCs' }], doing: [],
     others: [{ id: 'd1', amount: 5000, no: '152598', time: '10:12', status: '已完成' }, { id: 'd2', amount: 4000, no: '152599', time: '10:20', status: '已完成' }, { id: 'd3', amount: 3000, no: '152606', time: '11:02', status: '已完成' }, { id: 'd4', amount: 2000, no: '152610', time: '11:40', status: '已完成' }] }),
+  // 12-25：收款账户还连着，点「解冻」直接提交
+  endedFrozenOk: () => ({ ...details.endedFrozen(), acc: { ...OTP_ACC(), ok: true }, todo: [{ ...TODO_ALL[1], kind: 'frozenOk' }, { id: 's9', amount: 2000, no: 'MS2563024152602', time: '10:40', kind: 'frozenCs' }] }),
   endedDone: () => ({ status: '已完成', total: 36000, sold: 36000, done: 4, matched: 36000, subCount: 4, acc: { ...OTP_ACC(), ok: true }, id: '159876', date: [11, 29, '15:08'], mins: 192, todo: [], doing: [],
     others: [{ id: 'd5', amount: 16000, no: '152540', time: '15:20', status: '已完成' }, { id: 'd6', amount: 8000, no: '152548', time: '15:41', status: '已完成' }, { id: 'd7', amount: 7000, no: '152551', time: '16:30', status: '已完成' }, { id: 'd8', amount: 5000, no: '152560', time: '17:52', status: '已完成' }] }),
   endedFail: () => ({ status: '失败', total: 8000, sold: 0, done: 0, matched: 0, subCount: 0, acc: { ...OTP_ACC(), ok: true }, id: '159812', date: [11, 29, '07:41'], mins: 120, todo: [], doing: [], others: [] }),
@@ -55,6 +57,7 @@ export const TODO_META: Record<SubKind, { tag: string; tone: 'pending' | 'neutra
   appeal: { tag: '申诉中', tone: 'pending', icon: 'appeal', reason: '买家已申诉，客服处理中', btn: '联系客服', primary: false },
   frozen: { tag: '失败', tone: 'neutral', icon: 'snow', reason: '已冻结，OTP 验证后解冻', btn: 'OTP 解冻', primary: true },
   frozenApp: { tag: '失败', tone: 'neutral', icon: 'snow', reason: '已冻结，登录银行 APP 后解冻', btn: 'APP 解冻', primary: true }, // 收款账户是 APP（12-17）
+  frozenOk: { tag: '失败', tone: 'neutral', icon: 'snow', reason: '已冻结，点「解冻」提交复核', btn: '解冻##按钮', primary: true }, // 收款账户还连着（12-25）
   frozenCs: { tag: '失败', tone: 'neutral', icon: 'snow', reason: '已冻结，客服核实后解冻', btn: '联系客服', primary: false },
   timeout: { tag: '确认超时', tone: 'danger', icon: 'link', reason: 'OTP 已断连，重连后继续确认', btn: '重连 OTP', primary: true },
 }

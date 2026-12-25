@@ -165,6 +165,8 @@ const share = ref(({ inviteImg: 'img', inviteLink: 'link', inviteApp: 'app' } as
 const vip = ref(nav.back && keep.s === s ? keep.vip : sc.vip)
 watchEffect(() => { keep = { s, tab: tab.value, vip: vip.value } })
 if (s === 'claimPart' && !nav.back) setTimeout(() => claimAll(), 300)
+// 12-25：单个领取，接口成功但没入账 → 不弹成功，只提示并刷新
+if (s === 'claimMiss' && !nav.back) setTimeout(() => toast(t('这个奖励没领到，列表已刷新'), false), 300)
 const kycDlg = ref(s === 'noKyc' && !nav.back)
 
 const isDone = (x: Task) => x.cur >= x.total

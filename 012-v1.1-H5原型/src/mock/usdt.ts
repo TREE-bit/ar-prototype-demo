@@ -7,6 +7,9 @@ export const NETS = [
 ]
 // 12-22：默认选上次成功用的网络（后端返回），没有就选第一个可用的
 export const LAST_NET = 'TRC20'
+// 12-25（同线上 #1116）：快捷数量、奖励都由后台配，没配就不显示；这里是示意
+export const QUICK = [100, 500, 1000, 5000]
+export const REWARD = 1 // %
 export const TOP_RATE = Math.max(...NETS.map((n) => n.rate))
 // 状态 → 颜色 / 详情状态（线上「支付过期」v1.1 统一叫「支付超时」）
 export const ST: Record<string, { tone: string; to: string }> = {

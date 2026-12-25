@@ -44,7 +44,7 @@ import IC_TG from '@/assets/svg/share-telegram.svg'
 import IC_WA from '@/assets/svg/share-whatsapp.svg'
 import IC_FB from '@/assets/svg/share-facebook.svg'
 import { t } from '@/proto/i18n'
-import { toast } from '@/proto/store'
+import { proto, toast } from '@/proto/store'
 const props = withDefaults(defineProps<{ show: boolean; init?: string }>(), { init: 'img' })
 defineEmits(['close'])
 const CODE = 'ARBN1JU'
@@ -56,7 +56,7 @@ const fields = computed(() => tab.value === 'link'
   : [{ label: 'APP 下载链接', v: `https://arwallet.app/download?c=${CODE}`, toast: '已复制下载链接' }])
 const apps = computed<{ k: string; icon?: string; bg?: string; fg?: string; img?: string; act: () => void }[]>(() => [
   tab.value === 'img'
-    ? { k: '保存图片', icon: 'download', bg: 'var(--brand-tint-strong)', fg: '#A87A00', act: () => toast(t('已保存到相册')) }
+    ? { k: '保存图片', icon: 'download', bg: 'var(--brand-tint-strong)', fg: '#A87A00', act: () => toast(t(proto.end === 'app' ? '已保存到相册' : '图片已下载')) }
     : { k: '复制链接', icon: 'link', bg: 'var(--brand-tint-strong)', fg: '#A87A00', act: () => toast(t(tab.value === 'link' ? '已复制注册链接' : '已复制下载链接')) },
   { k: 'Telegram', img: IC_TG, act: () => toast(t('已打开')) },
   { k: 'WhatsApp', img: IC_WA, act: () => toast(t('已打开')) },

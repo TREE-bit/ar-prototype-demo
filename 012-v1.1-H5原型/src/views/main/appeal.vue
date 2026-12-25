@@ -59,7 +59,7 @@
             <template v-for="(m, mi) in months" :key="m.ym">
               <div v-if="mi" class="hr" />
               <button class="dg row" :class="{ open: isOpen(m.ym, mi) }" @click="open[m.ym] = !isOpen(m.ym, mi)">
-                <VIcon name="calendar" :size="16" color="#6B727C" /><span class="n14" style="font-weight:500">{{ m.ym }}</span><span class="t12 c3">{{ t('{n} 笔', m.rows.length) }}</span><span class="grow" />
+                <VIcon name="calendar" :size="16" color="#6B727C" /><span class="n14" style="font-weight:500">{{ m.ym }}</span><span class="grow" />
                 <span v-if="isOpen(m.ym, mi)" class="row t12 c3" style="gap:2px">{{ t('收起') }}<VIcon name="chevron-up" :size="14" /></span>
                 <span v-else class="row t12m cbt" style="gap:2px">{{ t('点击展开') }}<VIcon name="chevron-down" :size="14" /></span>
               </button>
